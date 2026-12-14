@@ -23,8 +23,10 @@ import {
   Sparkles,
   Command,
   Radio,
-  ArrowRight
+  ArrowRight,
+  Link2
 } from 'lucide-react';
+import { resolveApiUrl } from '../../services/apiBase';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import '../../styles/adminDesignSystem.css';
@@ -75,7 +77,7 @@ export default function AdminProtectedLayout({ children, title = 'Administration
   // Fetch quick badges and notifications
   useEffect(() => {
     if (isAuthenticated) {
-      fetch('/api/admin/analytics/overview', {
+      fetch(resolveApiUrl('/api/admin/analytics/overview'), {
         headers: { 'Authorization': `Bearer ${localStorage.getItem('ayur_admin_token')}` }
       })
         .then(r => r.json())
@@ -89,7 +91,7 @@ export default function AdminProtectedLayout({ children, title = 'Administration
         })
         .catch(console.error);
 
-      fetch('/api/admin/notifications', {
+      fetch(resolveApiUrl('/api/admin/notifications'), {
         headers: { 'Authorization': `Bearer ${localStorage.getItem('ayur_admin_token')}` }
       })
         .then(r => r.json())
@@ -118,6 +120,7 @@ export default function AdminProtectedLayout({ children, title = 'Administration
   const quickNavItems = [
     { name: 'Dashboard Overview', path: '/admin', group: 'Navigation', icon: LayoutDashboard },
     { name: 'Student Directory', path: '/admin/students', group: 'Students', icon: Users },
+    { name: 'Demo Links', path: '/admin/demo-links', group: 'Students', icon: Link2 },
     { name: 'Membership Plans & Coupons', path: '/admin/plans', group: 'Plans', icon: Layers },
     { name: 'Razorpay Payment Gateway', path: '/admin/payments/gateway', group: 'Payments', icon: CreditCard },
     { name: 'Revenue & Admission Reports', path: '/admin/reports', group: 'Reports', icon: BarChart3 },
@@ -190,6 +193,13 @@ export default function AdminProtectedLayout({ children, title = 'Administration
             <div className="admin-nav-item-left">
               <Users size={18} />
               {!sidebarCollapsed && <span>Student Directory</span>}
+            </div>
+          </NavLink>
+
+          <NavLink to="/admin/demo-links" className={({ isActive }) => `admin-nav-link ${isActive ? 'active' : ''}`}>
+            <div className="admin-nav-item-left">
+              <Link2 size={18} />
+              {!sidebarCollapsed && <span>Demo Links</span>}
             </div>
           </NavLink>
 

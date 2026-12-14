@@ -33,6 +33,8 @@ const AdminSupabaseDiagnostics = lazy(() => import('./pages/admin/AdminSupabaseD
 const AdminReportsAndExports = lazy(() => import('./pages/admin/AdminReportsAndExports'));
 const AdminEmailCenter = lazy(() => import('./pages/admin/AdminEmailCenter'));
 const AdminGoogleLoginSettings = lazy(() => import('./pages/admin/AdminGoogleLoginSettings'));
+const AdminDemoLinks = lazy(() => import('./pages/admin/AdminDemoLinks'));
+const DemoAccessPage = lazy(() => import('./pages/DemoAccessPage'));
 
 // Student Educational Pages
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
@@ -118,6 +120,7 @@ export default function App() {
                 <Route path="/onboarding" element={<EnrollmentGate><OnboardingPage /></EnrollmentGate>} />
                 <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                 <Route path="/reset-password" element={<ResetPasswordPage />} />
+                <Route path="/demo/:token" element={<DemoAccessPage />} />
 
                 {/* ==========================================================
                     2. PRIMARY STUDENT LEARNING PLATFORM (GATED & PROTECTED)
@@ -211,6 +214,7 @@ export default function App() {
                 <Route path="/admin/dashboard" element={<Navigate to="/admin" replace />} />
                 <Route path="/admin-dashboard" element={<Navigate to="/admin" replace />} />
                 <Route path="/admin/students" element={<AdminProtectedLayout title="Student Directory"><AdminStudentDirectory /></AdminProtectedLayout>} />
+                <Route path="/admin/demo-links" element={<AdminProtectedLayout title="Student Demo Links"><AdminDemoLinks /></AdminProtectedLayout>} />
                 <Route path="/admin/registered-students" element={<Navigate to="/admin/students" replace />} />
                 <Route path="/admin/live-classes" element={<AdminProtectedLayout title="Live Classes & Updates"><AdminLiveClassesPage /></AdminProtectedLayout>} />
                 <Route path="/admin/plans" element={<AdminProtectedLayout title="Membership Plans"><AdminMembershipPlans /></AdminProtectedLayout>} />

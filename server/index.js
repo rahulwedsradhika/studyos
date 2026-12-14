@@ -11,6 +11,7 @@ import { installStudentAvatar } from './studentAvatar.js';
 import { installMembershipOverview } from './membershipOverview.js';
 import { installLiveClasses } from './liveClasses.js';
 import { installNoteFiles } from './noteFiles.js';
+import { ensureDemoLinksTable, verifyDemoSessionToken, installDemoLinks } from './demoLinks.js';
 import express from 'express';
 import { databaseScope } from './databaseRuntime.js';
 import { storageDirectory } from './persistentStorage.js';
@@ -254,6 +255,7 @@ app.use('/upload', async (req, res, next) => {
 
 // Initialize database
 await initDatabase();
+await ensureDemoLinksTable(db);
 
 // Live-first read-only student catalog routes. Local handlers below remain fallback in development.
 app.use(async (req, res, next) => {
@@ -265,7 +267,7 @@ app.use(async (req, res, next) => {
   if (!protectedContent) return next();
   const student = await getAuthenticatedStudent(req);
   if (!student) return res.status(401).json({ status: false, message: 'Sign in to continue.' });
-  if (student.is_suspended || !student.email_verified || !(await hasAdminClassroomAccess(student)) && !(await findActiveMembership(student.email))) {
+  if (student.is_suspended || !student.email_verified || (!student.is_demo && !(await hasAdminClassroomAccess(student)) && !(await findActiveMembership(student.email)))) {
     return res.status(403).json({ status: false, code: 'MEMBERSHIP_PAYMENT_REQUIRED', redirectTo: '/payment-status', message: 'A confirmed membership payment is required to access the classroom.' });
   }
   next();
@@ -276,6 +278,7 @@ installStudentAvatar(app, db, getAuthenticatedStudent);
 await installLiveClasses(app, db, requireAdminAuth, getAuthenticatedStudent);
 installNoteFiles(app, db, getAuthenticatedStudent, {root:storageDirectory('notes')});
 installMembershipOverview(app, db, getAuthenticatedStudent, hasAdminClassroomAccess, getGatewaySettings);
+installDemoLinks(app, db, requireAdminAuth);
 // All curriculum, chapters, test series, and papers are served directly from our local/MySQL database.
 
 // --- API Endpoints ---
@@ -2133,6 +2136,9 @@ async function getAuthenticatedStudent(req) {
   const authHeader = req.headers.authorization || '';
   const token = authHeader.replace(/^Bearer\s+/i, '').trim();
   if (!token) return null;
+  if (token.startsWith('demo_')) {
+    return await verifyDemoSessionToken(db, token);
+  }
   const studentId = verifyStudentSessionToken(token);
   if (!studentId) {
     const admin = await adminFromSession(token);
@@ -2712,6 +2718,31 @@ app.get('/api/student/me', async (req, res) => {
     if (!student) {
       return res.status(401).json({ status: false, message: 'Unauthorized. Please sign in.' });
     }
+    if (student.is_demo) {
+      const daysRemaining = Math.max(1, Math.ceil((new Date(student.demo_expires_at) - new Date()) / (1000 * 60 * 60 * 24)));
+      return res.json({
+        status: true,
+        studentState: 'active_membership',
+        student: {
+          id: student.id,
+          email: student.email,
+          fullName: student.full_name,
+          role: 'demo_student',
+          emailVerified: true,
+          isDemo: true,
+          demoExpiresAt: student.demo_expires_at
+        },
+        membership: {
+          planId: 'demo_access',
+          planName: 'Demo Access Preview',
+          tierCode: 'DEMO',
+          status: 'active',
+          expiryDate: student.demo_expires_at,
+          daysRemaining,
+          isDemo: true
+        }
+      });
+    }
 
     const now = new Date().toISOString();
     const activeMembership = await db.prepare(`
@@ -2810,6 +2841,31 @@ app.put('/api/student/profile', async (req, res) => {
     const student = await getAuthenticatedStudent(req);
     if (!student) {
       return res.status(401).json({ status: false, message: 'Unauthorized. Please sign in.' });
+    }
+    if (student.is_demo) {
+      const daysRemaining = Math.max(1, Math.ceil((new Date(student.demo_expires_at) - new Date()) / (1000 * 60 * 60 * 24)));
+      return res.json({
+        status: true,
+        studentState: 'active_membership',
+        student: {
+          id: student.id,
+          email: student.email,
+          fullName: student.full_name,
+          role: 'demo_student',
+          emailVerified: true,
+          isDemo: true,
+          demoExpiresAt: student.demo_expires_at
+        },
+        membership: {
+          planId: 'demo_access',
+          planName: 'Demo Access Preview',
+          tierCode: 'DEMO',
+          status: 'active',
+          expiryDate: student.demo_expires_at,
+          daysRemaining,
+          isDemo: true
+        }
+      });
     }
 
     const { fullName, name, phone, academicStatus, bamsYear, examGoal } = req.body;

@@ -47,21 +47,45 @@ export default function LoginPage() {
   const [authMode, setAuthMode] = useState('password');
 
   // Google Identity Services (GIS) State
-  const [googleConfig, setGoogleConfig] = useState({ enabled: false, clientId: null });
+  const [googleConfig, setGoogleConfig] = useState(() => {
+    try {
+      const cached = localStorage.getItem('ayur_public_auth_providers');
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed?.google?.clientId) return parsed.google;
+      }
+    } catch {}
+    return { enabled: true, clientId: '475926976122-5kr6h33ivft3u6gq3n8qvfr5hnku601u.apps.googleusercontent.com' };
+  });
   const [gisLoaded, setGisLoaded] = useState(false);
   const googleButtonWidth=useGoogleButtonWidth('google-student-signin-slot',googleConfig.enabled && Boolean(googleConfig.clientId));
   const googleLoginRef=useRef(loginWithGoogle);googleLoginRef.current=loginWithGoogle;
 
   // Fetch Public Authentication Providers Configuration
   useEffect(() => {
-    fetch('/api/public/auth/providers')
-      .then(r => r.json())
-      .then(d => {
-        if (d?.status && d?.providers?.google) {
-          setGoogleConfig(d.providers.google);
+    let active = true;
+    const loadProviders = async () => {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const r = await fetch('/api/public/auth/providers');
+          if ([429, 502, 503, 504].includes(r.status) && attempt < 2) {
+            await new Promise(res => setTimeout(res, 800 * (attempt + 1)));
+            continue;
+          }
+          const d = await r.json();
+          if (active && d?.status && d?.providers?.google) {
+            setGoogleConfig(d.providers.google);
+            try { localStorage.setItem('ayur_public_auth_providers', JSON.stringify(d.providers)); } catch {}
+          }
+          return;
+        } catch (err) {
+          if (attempt < 2) await new Promise(res => setTimeout(res, 800));
+          else console.warn('[Auth] Providers config fetch error:', err);
         }
-      })
-      .catch(err => console.warn('[Auth] Providers config fetch error:', err));
+      }
+    };
+    loadProviders();
+    return () => { active = false; };
   }, []);
 
   // Dynamically Load Google Identity Services Script

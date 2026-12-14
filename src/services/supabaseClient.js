@@ -3,6 +3,7 @@
  * Despite the historic name, this app does not authenticate with Supabase.
  */
 import {readApiResponse} from './apiResponse';
+import { resolveApiUrl } from './apiBase';
 
 class LocalSupabaseAuthProxy {
   constructor() {
@@ -55,17 +56,18 @@ class LocalSupabaseAuthProxy {
   }
 
   async _postJsonWithRetry(url, body) {
+    const targetUrl = resolveApiUrl(url, 'POST');
     let lastErr = null;
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const res = await fetch(url, {
+        const res = await fetch(targetUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
           signal: AbortSignal.timeout(20000)
         });
-        if ([502, 503, 504].includes(res.status) && attempt === 0) {
-          await new Promise(r => setTimeout(r, 500));
+        if ([429, 502, 503, 504].includes(res.status) && attempt === 0) {
+          await new Promise(r => setTimeout(r, res.status === 429 ? 900 : 500));
           continue;
         }
         return await readApiResponse(res);

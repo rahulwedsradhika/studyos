@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { supabase } from '../services/supabaseClient';
 import {readApiResponse} from '../services/apiResponse';
+import { resolveApiUrl } from '../services/apiBase';
 
 const AuthContext = createContext();
 
@@ -44,7 +45,7 @@ export function AuthProvider({ children }) {
     try {
       let res = null;
       for (let attempt = 0; attempt < 2; attempt++) {
-        res = await fetch('/api/student/me', {
+        res = await fetch(resolveApiUrl('/api/student/me', 'GET'), {
           signal: AbortSignal.timeout(15000),
           headers: { Authorization: `Bearer ${token}` }
         });
@@ -193,7 +194,7 @@ export function AuthProvider({ children }) {
     setError(null);
     setLoading(true);
     try {
-      const res = await fetch('/api/auth/google', {
+      const res = await fetch(resolveApiUrl('/api/auth/google', 'POST'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ credential, profile })
@@ -220,7 +221,7 @@ export function AuthProvider({ children }) {
   // Profile Update
   const updateProfile = async (fields) => {
     const token = localStorage.getItem('ayur_admin_token') || localStorage.getItem('ayur_auth_token');
-    const res = await fetch('/api/student/profile', {
+    const res = await fetch(resolveApiUrl('/api/student/profile', 'PUT'), {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -239,7 +240,7 @@ export function AuthProvider({ children }) {
   // Initialize Payment Checkout
   const initializeCheckout = async (planId) => {
     const token = localStorage.getItem('ayur_auth_token');
-    const res = await fetch('/api/payment/checkout', {
+    const res = await fetch(resolveApiUrl('/api/payment/checkout', 'POST'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -258,7 +259,7 @@ export function AuthProvider({ children }) {
   // Verify Payment & Activate Membership
   const verifyPayment = async (orderId, providerPaymentId = `PAY_${Date.now()}`) => {
     const token = localStorage.getItem('ayur_auth_token');
-    const res = await fetch('/api/payment/verify', {
+    const res = await fetch(resolveApiUrl('/api/payment/verify', 'POST'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

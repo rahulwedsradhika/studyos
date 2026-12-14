@@ -444,7 +444,7 @@ app.get([
 async (req, res) => {
   try {
     const { courseId } = req.params;
-    let subjects = await db.prepare('SELECT * FROM subjects WHERE course_id = ? AND is_active=1').all(courseId);
+    let subjects = await db.prepare('SELECT * FROM subjects WHERE course_id = ?').all(courseId);
     if (subjects.length === 0) {
       const directModules = await db.prepare('SELECT * FROM modules WHERE course_id = ? ORDER BY id ASC').all(courseId);
       if (directModules.length > 0) {

@@ -5,6 +5,7 @@ import { BookOpen, ChevronRight, ArrowLeft, ArrowRight, Layers } from 'lucide-re
 import StudentAppShell from '../components/StudentAppShell';
 import PageContainer from '../components/shell/PageContainer';
 import SubjectArtwork from '../components/SubjectArtwork';
+import { resolveAssetUrl } from '../services/apiBase';
 
 export default function SubjectModulesPage() {
   const { id } = useParams();
@@ -81,7 +82,7 @@ export default function SubjectModulesPage() {
             <div className="spinner-border" style={{ color: 'var(--brand-terracotta)', width: '2rem', height: '2rem' }} role="status"></div>
             <p style={{ color: 'var(--text-muted)', marginTop: '0.5rem', fontSize: '0.85rem' }}>Loading subject curriculum...</p>
           </div>
-        ) : subjects.length === 0 ? (
+        ) : subjects.length === 0 && !(course?.linkedTestSeries?.length > 0) ? (
           <div className="editorial-card text-center p-5" style={{ maxWidth: '480px', margin: '2rem auto' }}>
             <BookOpen size={36} color="var(--brand-terracotta)" style={{ margin: '0 auto 1rem auto' }} />
             <h3 style={{ fontSize: '1.1rem', fontWeight: 650, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
@@ -164,6 +165,55 @@ export default function SubjectModulesPage() {
                 </div>
               );
             })}
+          </div>
+        )}
+
+        {!loading && course?.linkedTestSeries?.length > 0 && (
+          <div style={{ marginTop: subjects.length > 0 ? '2.5rem' : '0' }}>
+            <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '1rem' }}>
+              Included Test Series ({course.linkedTestSeries.length})
+            </h2>
+            <div className="row g-4">
+              {course.linkedTestSeries.map((ts) => (
+                <div key={ts._id} className="col-12 col-md-6 col-lg-4">
+                  <div className="editorial-card h-100 d-flex flex-column justify-content-between">
+                    <div style={{ width: '100%', aspectRatio: '16/9', overflow: 'hidden', backgroundColor: 'var(--bg-subtle)' }}>
+                      {ts.img && (
+                        <img
+                          src={resolveAssetUrl(ts.img)}
+                          alt={ts.name}
+                          loading="lazy"
+                          decoding="async"
+                          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                          onError={(e) => { e.target.onerror = null; e.target.style.display = 'none'; }}
+                        />
+                      )}
+                    </div>
+                    <div className="p-3 p-md-4 d-flex flex-column justify-content-between flex-grow-1">
+                      <div>
+                        <span className="editorial-badge mb-2" style={{ fontSize: '0.72rem' }}>
+                          {ts.paperCount} Test Papers
+                        </span>
+                        <h3 style={{ fontSize: '1.05rem', fontWeight: 650, color: 'var(--text-primary)', marginBottom: '0.35rem' }}>
+                          {ts.name}
+                        </h3>
+                        <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginBottom: '1rem', lineHeight: 1.45 }}>
+                          {ts.detail || 'Mock exams and revision rounds'}
+                        </p>
+                      </div>
+                      <Link
+                        to={`/tests/series/${ts._id}`}
+                        className="editorial-btn editorial-btn-primary w-100"
+                        style={{ fontSize: '0.82rem', padding: '0.5rem 0.85rem' }}
+                      >
+                        <span>View Test Papers</span>
+                        <ArrowRight size={14} />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </PageContainer>

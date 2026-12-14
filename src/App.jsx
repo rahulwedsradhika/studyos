@@ -64,6 +64,35 @@ function ScrollToTop() {
   return null;
 }
 
+class RouteErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch(error) {
+    const msg = String(error?.message || '');
+    if (/chunk|dynamically imported module|loading css/i.test(msg) && !sessionStorage.getItem('ayur_chunk_reload')) {
+      sessionStorage.setItem('ayur_chunk_reload', '1');
+      window.location.reload();
+    }
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div role="alert" style={{ padding: '3rem 1.5rem', textAlign: 'center', color: 'var(--text-primary)' }}>
+          <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.5rem' }}>Unable to load this view</h2>
+          <p style={{ color: 'var(--text-secondary)', marginBottom: '1rem' }}>A new update may have been published. Reload to continue.</p>
+          <button type="button" className="editorial-btn editorial-btn-primary" onClick={() => window.location.reload()}>Reload Classroom</button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
   return (
     <AuthProvider>
@@ -75,6 +104,7 @@ export default function App() {
           <div className="app-viewport min-vh-100 d-flex flex-column" style={{ backgroundColor: 'transparent', position: 'relative', zIndex: 1 }}>
             <main className="flex-grow-1">
               <PortalStyleGate>
+              <RouteErrorBoundary>
               <Suspense fallback={<div role="status" style={{padding: '3rem 1.5rem', textAlign: 'center', color: 'var(--text-primary)'}}>Opening your page…</div>}>
               <Routes>
                 {/* ==========================================================
@@ -205,6 +235,7 @@ export default function App() {
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
               </Suspense>
+              </RouteErrorBoundary>
               </PortalStyleGate>
             </main>
             <Toast />

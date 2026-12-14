@@ -28,7 +28,7 @@ export default function StudentActivity() {
       window.removeEventListener('focus', refresh);
     };
   }, []);
-  if (error) return <div role="status" className="editorial-card p-4 mb-4">Your learning history could not be loaded. Refresh to try again.</div>;
+  if (error) return <div role="status" className="editorial-card p-4 mb-4 d-flex align-items-center justify-content-between gap-3 flex-wrap"><span>Your learning history could not be loaded.</span><button type="button" className="editorial-btn editorial-btn-secondary" onClick={() => { setError(false); setActivity(null); window.dispatchEvent(new Event('student-activity-saved')); }}>Retry</button></div>;
   if (!activity) return <p role="status" className="mb-4">Loading your learning history…</p>;
   const latestLecture = activity.lectures[0];
   const latestTest = activity.tests[0];

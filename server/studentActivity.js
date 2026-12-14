@@ -79,8 +79,9 @@ export async function installStudentActivity(app, db, authenticate) {
     if (!student) return res.status(401).json({ status: false });
     const lectures = await db.prepare('SELECT * FROM lecture_history WHERE student_id = ? ORDER BY last_watched_at DESC LIMIT 50').all(student.id);
     const tests = (await db.prepare('SELECT * FROM student_exam_history WHERE student_id = ? ORDER BY completed_at DESC LIMIT 50').all(student.id)).map((row) => {
-      const result = JSON.parse(row.result_json);
-      return { id: row.id, title: row.title, completedAt: row.completed_at, score: result.score, totalMarks: result.totalMarks, accuracy: result.accuracy };
+      let result = {};
+      try { result = JSON.parse(row.result_json || '{}'); } catch {}
+      return { id: row.id, title: row.title, completedAt: row.completed_at, score: result.score ?? 0, totalMarks: result.totalMarks ?? 0, accuracy: result.accuracy ?? 0 };
     });
     res.setHeader('Cache-Control', 'private, no-store');
     return res.json({ status: true, data: { lectures, tests } });

@@ -1,10 +1,32 @@
 // Send first-party sessions only to this site's API, never to external providers.
-export function studentFetch(input, options = {}) {
+export async function studentFetch(input, options = {}) {
   const url = new URL(typeof input === 'string' ? input : input.url, window.location.href);
   const headers = new Headers(options.headers || (typeof input !== 'string' ? input.headers : undefined));
   const token = localStorage.getItem('ayur_admin_token') || localStorage.getItem('ayur_auth_token');
   if (token && url.origin === window.location.origin && url.pathname.startsWith('/api/')) {
     headers.set('Authorization', `Bearer ${token}`);
   }
-  return window.fetch(input, { ...options, headers });
+  const method = (options.method || (typeof input !== 'string' ? input.method : 'GET') || 'GET').toUpperCase();
+  const canRetry = method === 'GET' && !options.signal;
+
+  for (let attempt = 0; attempt < (canRetry ? 2 : 1); attempt++) {
+    const controller = new AbortController();
+    const timer = options.signal ? null : setTimeout(() => controller.abort(), 15000);
+    try {
+      const response = await window.fetch(input, { ...options, headers, signal: options.signal || controller.signal });
+      if (timer) clearTimeout(timer);
+      if (canRetry && attempt === 0 && [429, 502, 503, 504].includes(response.status)) {
+        await new Promise((r) => setTimeout(r, 350));
+        continue;
+      }
+      return response;
+    } catch (err) {
+      if (timer) clearTimeout(timer);
+      if (canRetry && attempt === 0) {
+        await new Promise((r) => setTimeout(r, 350));
+        continue;
+      }
+      throw err;
+    }
+  }
 }

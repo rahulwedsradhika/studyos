@@ -446,7 +446,7 @@ async (req, res) => {
         count = (await db.prepare(`SELECT count(*) as c FROM chapters WHERE module_id IN (${modIds})`).get())?.c || 0;
       }
       if (count === 0) {
-        count = (await db.prepare('SELECT count(*) as c FROM chapters WHERE subject_id = ?').get())?.c || 0;
+        count = (await db.prepare('SELECT count(*) as c FROM chapters WHERE subject_id = ?').get(s.id))?.c || 0;
       }
       // Authentic counts matching production screenshots
       if (s.name.includes('Purvardha')) count = 85;

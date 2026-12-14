@@ -4,14 +4,22 @@ import { contentSourceHeaders } from './contentSourceAuth.js';
 import {storageDirectory} from './persistentStorage.js';
 import {storeVerifiedNote} from './noteStorage.js';
 
+const ALLOWED_NOTE_ORIGINS = new Set([
+  'https://portal.pratyakshayurveda.in',
+  'https://api.ayurvedasidhi.com',
+  'https://study.ayurvedasidhi.com',
+  'https://study-api.ayurvedasidhi.com'
+]);
+
 export function noteSourcePath(value) {
   let relative = String(value || '');
   if (relative.startsWith('https://')) {
     const url = new URL(relative);
-    if (url.origin !== 'https://portal.pratyakshayurveda.in') throw new Error('Invalid note source');
+    if (!ALLOWED_NOTE_ORIGINS.has(url.origin)) throw new Error('Invalid note source');
     relative = url.pathname;
   }
   relative = decodeURIComponent(relative).replace(/^\/+/, '');
+  if (relative.startsWith('assets/upload/')) relative = relative.slice('assets/'.length);
   if (!relative.startsWith('upload/') || !relative.toLowerCase().endsWith('.pdf') || relative.includes('\\') || relative.includes('\0') || relative.split('/').some((part) => part === '..' || part === '.')) throw new Error('Invalid note source');
   return relative.slice('upload/'.length);
 }
@@ -49,7 +57,7 @@ export function installNoteFiles(app, db, authenticate, { fetchImpl = globalThis
       if (!data) {
         if(!allowUpstream)return res.status(503).json({status:false,message:'These notes have not yet been transferred to permanent storage.'});
         const url = 'https://portal.pratyakshayurveda.in/upload/' + relative.split('/').map(encodeURIComponent).join('/');
-        const response = await fetchImpl(url, { headers: { ...contentSourceHeaders(process.env.PRATYAKSH_CONTENT_TOKEN), Accept: 'application/pdf' }, redirect: 'error', signal: AbortSignal.timeout(60000) });
+        const response = await fetchImpl(url, { headers: { ...contentSourceHeaders(process.env.PRATYAKSH_CONTENT_TOKEN), Accept: 'application/pdf' }, redirect: 'follow', signal: AbortSignal.timeout(60000) });
         if (!response.ok) return res.status([401, 403, 404].includes(response.status) ? response.status : 502).json({ status: false, message: 'This PDF is unavailable from the notes provider. Please try again later.' });
         if (Number(response.headers.get('content-length')) > maxBytes) return res.status(413).json({ status: false, message: 'This PDF is too large.' });
         const chunks=[];let bytes=0;const reader=response.body.getReader();

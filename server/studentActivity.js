@@ -12,10 +12,10 @@ export async function installStudentActivity(app, db, authenticate) {
   }
   async function withAnswer(question) {
     const source = await db.prepare('SELECT correct_option, explanation, reference_samhita FROM questions WHERE id = ?').get(question.id || question._id);
-    const rawAnswer = source?.correct_option;
+    const rawAnswer = source?.correct_option || question.correctOption;
     const answer = String(rawAnswer || '').trim().toUpperCase();
     const correctOption = /^[A-D]$/.test(answer) ? answer : /^[1-4]$/.test(answer) ? ['A', 'B', 'C', 'D'][Number(answer) - 1] : null;
-    return { ...question, correctOption, explanation: source?.explanation || '', samhitaReference: source?.reference_samhita || '' };
+    return { ...question, correctOption, explanation: source?.explanation || question.explanation || '', samhitaReference: source?.reference_samhita || question.samhitaReference || '' };
   }
   await db.exec(`
     CREATE TABLE IF NOT EXISTS lecture_history (
@@ -60,6 +60,7 @@ export async function installStudentActivity(app, db, authenticate) {
     const text = (value) => typeof value === 'string' ? value.slice(0, 30000) : '';
     const question = { id, _id: id, question: input.question, questionEng: text(input.questionEng),
       subject: text(input.subject), paperId: text(input.paperId).slice(0, 100), paperTitle: text(input.paperTitle).slice(0, 250),
+      correctOption: text(input.correctOption).slice(0, 1).toUpperCase(), explanation: text(input.explanation), samhitaReference: text(input.samhitaReference || input.reference),
       options: (Array.isArray(input.options) ? input.options : []).slice(0, 4).map((option) => ({ key: text(option?.key).slice(0, 1), text: text(option?.text) })) };
     const savedAt = new Date().toISOString();
     await db.prepare(`INSERT INTO student_saved_questions VALUES (?, ?, ?, ?)

@@ -19,8 +19,10 @@ export default function NoteActions({ noteId, title = 'Lecture notes' }) {
       const response = await studentFetch(`/api/student/notes/${encodeURIComponent(noteId)}/file${mode === 'download' ? '?download=1' : ''}`);
       if (!response.ok) { const body = await response.json().catch(() => ({})); throw new Error(body.message || 'Notes could not be opened.'); }
       const blob = await response.blob();
-      if (!blob.type.includes('application/pdf')) throw new Error('This document is not a PDF.');
-      const url = URL.createObjectURL(blob);
+      const ct = (response.headers.get('content-type') || blob.type || '').toLowerCase();
+      if (!ct.includes('pdf') && !blob.type.includes('application/pdf')) throw new Error('This document is not a PDF.');
+      const pdfBlob = blob.type.includes('application/pdf') ? blob : new Blob([blob], { type: 'application/pdf' });
+      const url = URL.createObjectURL(pdfBlob);
       if (tab) tab.location.replace(url);
       else {
         const link = document.createElement('a'); link.href = url; link.download = `${title.replace(/[\\/]/g, '-')}.pdf`;

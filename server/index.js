@@ -923,12 +923,12 @@ app.get(['/api/test-series', '/api/student/myTestSeries', '/student/myTestSeries
         desc: s.description,
         courseID: s.course_id,
         img: s.img,
-        paperCount: paps.length || s.paper_count,
-        totalPaper: paps.length || s.paper_count,
+        paperCount: paps.length,
+        totalPaper: paps.length,
         papers: mappedPapers,
         paperID: mappedPapers
       };
-    });
+    }).filter((s) => s.papers.length > 0);
 
     res.json({
       status: true,

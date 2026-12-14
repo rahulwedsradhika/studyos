@@ -128,10 +128,11 @@ export function AppProvider({ children }) {
 
   const toggleBookmark = async question => {
     const id = question._id || question.id;
-    if (!id || !bookmarkOwner || bookmarksLoading || bookmarksError || bookmarkPending.current.has(id)) {
-      showToast(bookmarksError || 'Saved questions are still loading. Please try again.', 'error');
+    if (!id || !bookmarkOwner || bookmarksLoading || bookmarkPending.current.has(id)) {
+      showToast(bookmarksLoading ? 'Saved questions are still loading. Please try again.' : 'Please sign in to save questions.', 'error');
       return;
     }
+    setBookmarksError('');
     const owner = bookmarkOwner;
     bookmarkPending.current.add(id);
     const exists = bookmarks.some(item => item.id === id);

@@ -1,12 +1,14 @@
 import { studentFetch } from '../services/studentFetch';
 import React, { useState, useEffect } from 'react';
 import { useLocation, Link } from 'react-router-dom';
-import { Award, RotateCcw, ChevronRight, CheckCircle2, XCircle, HelpCircle } from 'lucide-react';
+import { Award, RotateCcw, ChevronRight, CheckCircle2, XCircle, HelpCircle, Bookmark } from 'lucide-react';
 import StudentAppShell from '../components/shell/StudentAppShell';
 import PageContainer from '../components/shell/PageContainer';
 import RichText from '../components/RichText';
+import { useApp } from '../context/AppContext';
 
 export default function TestResultPage() {
+  const { bookmarks, toggleBookmark } = useApp();
   const location = useLocation();
   const [saved, setSaved] = useState(null);
   const [fetchError, setFetchError] = useState('');
@@ -300,12 +302,36 @@ export default function TestResultPage() {
                       border: '1px solid var(--border-subtle)'
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem', gap: '0.5rem', flexWrap: 'wrap' }}>
                       <span className="editorial-badge" style={{ fontSize: '0.72rem' }}>
                         Question {idx + 1}
                       </span>
 
-                      {isCorrect ? (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                        {q.questionId && (
+                          <button
+                            type="button"
+                            onClick={() => toggleBookmark({
+                              id: q.questionId,
+                              _id: q.questionId,
+                              question: q.questionText,
+                              questionEng: q.questionEng || '',
+                              subject: q.subject || '',
+                              paperId: result.paperId || '',
+                              paperTitle,
+                              correctOption: q.correctOption || '',
+                              explanation: q.explanation || '',
+                              samhitaReference: q.reference || '',
+                              options: q.options || []
+                            })}
+                            className="editorial-btn editorial-btn-secondary"
+                            style={{ padding: '0.28rem 0.65rem', fontSize: '0.75rem' }}
+                          >
+                            <Bookmark size={13} fill={bookmarks.some(b => b.id === q.questionId) ? 'currentColor' : 'none'} />
+                            <span>{bookmarks.some(b => b.id === q.questionId) ? 'Saved' : 'Save Question'}</span>
+                          </button>
+                        )}
+                        {isCorrect ? (
                         <span className="editorial-badge editorial-badge-success" style={{ fontSize: '0.72rem' }}>
                           <CheckCircle2 size={12} /> Correct
                         </span>
@@ -321,6 +347,7 @@ export default function TestResultPage() {
                           <XCircle size={12} /> Incorrect
                         </span>
                       )}
+                      </div>
                     </div>
 
                     <RichText

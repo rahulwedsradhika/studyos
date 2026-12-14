@@ -1,14 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
+import { resolveAssetUrl } from '../services/apiBase';
 
 export default function CourseCard({ course }) {
   const { addToCart, enrolledCourses } = useApp();
   const isEnrolled = enrolledCourses.includes(course._id || course.id);
 
-  const imgSrc = course.img?.startsWith('http') 
-    ? course.img 
-    : (course.img ? `/${course.img}` : '/upload/1777645147681_28.png');
+  const imgSrc = resolveAssetUrl(course.img || 'upload/1777645147681_28.png');
 
   return (
     <div className="ayur-card d-flex flex-column" style={{ minHeight: '440px', height: '100%' }}>
@@ -17,10 +16,12 @@ export default function CourseCard({ course }) {
         <img
           src={imgSrc}
           alt={course.name}
+          loading="lazy"
+          decoding="async"
           style={{ height: '190px', width: '100%', objectFit: 'cover' }}
           onError={(e) => {
             e.target.onerror = null;
-            e.target.src = '/upload/1777645147681_28.png';
+            e.target.style.display = 'none';
           }}
         />
         <div className="position-absolute top-0 start-0 m-3">

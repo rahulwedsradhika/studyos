@@ -1,6 +1,7 @@
 import {useGoogleButtonWidth} from '../components/auth/useGoogleButtonWidth';
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { resolveApiUrl } from '../services/apiBase';
 import { 
   ArrowLeft, 
   ArrowRight, 
@@ -67,7 +68,7 @@ export default function LoginPage() {
     const loadProviders = async () => {
       for (let attempt = 0; attempt < 3; attempt++) {
         try {
-          const r = await fetch('/api/public/auth/providers');
+          const r = await fetch(resolveApiUrl('/api/public/auth/providers'));
           if ([429, 502, 503, 504].includes(r.status) && attempt < 2) {
             await new Promise(res => setTimeout(res, 800 * (attempt + 1)));
             continue;

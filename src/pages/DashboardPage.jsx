@@ -13,6 +13,7 @@ import {
 import StudentAppShell from '../components/StudentAppShell';
 import PageContainer from '../components/shell/PageContainer';
 import { useAuth } from '../context/AuthContext';
+import { resolveAssetUrl } from '../services/apiBase';
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -98,7 +99,7 @@ export default function DashboardPage() {
           ) : (
             <div className="row g-3 g-md-4">
               {courses.slice(0, 3).map((c) => {
-                const imgSrc = c.img?.startsWith('http') ? c.img : `/${c.img || 'upload/1777645147681_28.png'}`;
+                const imgSrc = resolveAssetUrl(c.img || 'upload/1777645147681_28.png');
                 return (
                   <div key={c._id} className="col-12 col-md-6 col-lg-4">
                     <div className="editorial-card h-100 d-flex flex-column justify-content-between">
@@ -107,6 +108,8 @@ export default function DashboardPage() {
                         <img
                           src={imgSrc}
                           alt={c.name}
+                          loading="lazy"
+                          decoding="async"
                           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                           onError={(e) => { e.target.onerror = null; e.target.style.display = 'none'; }}
                         />
@@ -182,7 +185,7 @@ export default function DashboardPage() {
 
           <div className="row g-3 g-md-4">
             {testSeries.slice(0, 3).map((ts) => {
-              const tsImg = ts.img?.startsWith('http') ? ts.img : `/${ts.img || 'upload/1777645990779_29.png'}`;
+              const tsImg = resolveAssetUrl(ts.img || 'upload/1777645990779_29.png');
               return (
                 <div key={ts._id} className="col-12 col-md-6 col-lg-4">
                   <div className="editorial-card h-100 d-flex flex-column justify-content-between">
@@ -191,8 +194,10 @@ export default function DashboardPage() {
                       <img
                         src={tsImg}
                         alt={ts.name}
+                        loading="lazy"
+                        decoding="async"
                         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                        onError={(e) => { e.target.onerror = null; e.target.src = '/upload/1777645990779_29.png'; }}
+                        onError={(e) => { e.target.onerror = null; e.target.style.display = 'none'; }}
                       />
                     </div>
 

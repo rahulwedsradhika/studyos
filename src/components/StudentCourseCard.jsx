@@ -1,11 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen } from 'lucide-react';
+import { resolveAssetUrl } from '../services/apiBase';
 
 export default function StudentCourseCard({ course }) {
-  const imgSrc = course.img?.startsWith('http') 
-    ? course.img 
-    : (course.img ? `/${course.img}` : '/upload/1777645147681_28.png');
+  const imgSrc = resolveAssetUrl(course.img || 'upload/1777645147681_28.png');
 
   const courseId = course._id || course.id;
 
@@ -24,6 +23,8 @@ export default function StudentCourseCard({ course }) {
         <img
           src={imgSrc}
           alt={course.name}
+          loading="lazy"
+          decoding="async"
           style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
           onError={(e) => {
             e.target.onerror = null;

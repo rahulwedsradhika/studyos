@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { GraduationCap, ChevronRight, ArrowRight } from 'lucide-react';
 import StudentAppShell from '../components/StudentAppShell';
 import PageContainer from '../components/shell/PageContainer';
+import { resolveAssetUrl } from '../services/apiBase';
 
 export default function StudentTestSeriesPage() {
   const [seriesList, setSeriesList] = useState([]);
@@ -86,9 +87,7 @@ export default function StudentTestSeriesPage() {
         ) : (
           <div className="row g-4">
             {seriesList.map((ts) => {
-              const imgSrc = ts.img?.startsWith('http') 
-                ? ts.img 
-                : (ts.img ? `/${ts.img}` : '/upload/1777645990779_29.png');
+              const imgSrc = resolveAssetUrl(ts.img || 'upload/1777645990779_29.png');
 
               return (
                 <div key={ts._id} className="col-12 col-md-6 col-lg-4">
@@ -98,10 +97,12 @@ export default function StudentTestSeriesPage() {
                       <img 
                         src={imgSrc} 
                         alt={ts.name}
+                        loading="lazy"
+                        decoding="async"
                         style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
                         onError={(e) => {
                           e.target.onerror = null;
-                          e.target.src = '/upload/1777645990779_29.png';
+                          e.target.style.display = 'none';
                         }}
                       />
                     </div>

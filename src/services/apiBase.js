@@ -1,13 +1,5 @@
 const DIRECT_API_ORIGIN = 'https://study-api.ayurvedasidhi.com';
-
-const PUBLIC_EDGE_CACHEABLE_PREFIXES = [
-  '/api/category/active',
-  '/api/course',
-  '/api/test-series',
-  '/api/membership/plans',
-  '/api/public/auth/providers',
-  '/api/payment/razorpay/config'
-];
+const DIRECT_UPLOAD_ORIGIN = 'https://portal.pratyakshayurveda.in';
 
 export function isTrustedFirstPartyApiUrl(url) {
   return (
@@ -16,19 +8,24 @@ export function isTrustedFirstPartyApiUrl(url) {
   );
 }
 
-export function resolveApiUrl(input, method = 'GET') {
+export function resolveApiUrl(input) {
   if (typeof input !== 'string') return input;
   if (!input.startsWith('/api/')) return input;
+  if (typeof window === 'undefined') return input;
   const host = window.location.hostname;
   if (!host.endsWith('.vercel.app')) return input;
 
-  const upperMethod = String(method || 'GET').toUpperCase();
-  if (upperMethod === 'GET' && PUBLIC_EDGE_CACHEABLE_PREFIXES.some((prefix) => input.startsWith(prefix))) {
-    // Let Vercel Edge CDN serve public catalog GETs from cache
-    return input;
-  }
-
-  // Send dynamic/authenticated requests directly to Hostinger from the user's IP
-  // to avoid all users sharing Vercel's proxy IP and triggering 429 rate limits.
+  // Connect directly to the Hostinger backend without any proxy in between.
   return `${DIRECT_API_ORIGIN}${input}`;
+}
+
+export function resolveAssetUrl(src, fallback = '') {
+  const raw = (src || '').trim();
+  if (!raw) return fallback;
+  if (/^https?:\/\//i.test(raw)) return raw;
+  const clean = raw.replace(/^\/+/, '').replace(/^assets\/+/, '');
+  if (clean.startsWith('upload/')) {
+    return `${DIRECT_UPLOAD_ORIGIN}/${clean}`;
+  }
+  return `/${clean}`;
 }

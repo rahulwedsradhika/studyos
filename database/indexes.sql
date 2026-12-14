@@ -1,0 +1,2 @@
+-- Current indexes are versioned in database/migrations/mysql/.
+-- Do not combine legacy index scripts with the current migration runner.

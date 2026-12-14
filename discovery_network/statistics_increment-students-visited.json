@@ -1,0 +1,8 @@
+{
+  "status": true,
+  "message": "Students visited count incremented successfully",
+  "data": {
+    "studentsVisited": 159674,
+    "totalVisitors": 159674
+  }
+}

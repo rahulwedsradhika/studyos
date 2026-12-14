@@ -1,0 +1,124 @@
+{
+  "rootAppTag": "app-root",
+  "appRootHtml": "<router-outlet _ngcontent-xax-c201=\"\"></router-outlet><app-auth _nghost-xax-c232=\"\"><router-outlet _ngcontent-xax-c232=\"\"></router-outlet><app-login _nghost-xax-c233=\"\"><div _ngcontent-xax-c233=\"\" class=\"main-wrapper log-wrap\"><div _ngcontent-xax-c233=\"\" class=\"row\"><div _ngcontent-xax-c233=\"\" class=\"col-md-4 login-bg\"><div _ngcontent-xax-c233=\"\" class=\"owl-carousel login-slide owl-theme\"><div _ngcontent-xax-c233=\"\" class=\"welcome-login\"><div _ngcontent-xax-c233=\"\" class=\"login-banner\"><img _ngcontent-xax-c233=\"\" src=\"../../../../assets/website-assets/img/login-img.png\" alt=\"Logo\" class=\"img-fluid\"></div><div _ngcontent-xax-c233=\"\" class=\"mentor-course text-center\"><h2 _ngcontent-xax-c233=\"\">Welcome to <br _ngcontent-xax-c233=\"\">Pratyaksh Ayurveda.</h2><p _ngcontent-xax-c233=\"\">Lorem Ipsum is simply dummy text of the printing and typesetting industry.</p></div></div><div _ngcontent-xax-c233=\"\" class=\"welcome-login\"><div _ngcontent-xax-c233=\"\" class=\"login-banner\"><img _ngcontent-xax-c233=\"\" src=\"../../../../assets/website-assets/img/login-img.png\" alt=\"Logo\" class=\"img-fluid\"></div><div _ngcontent-xax-c233=\"\" class=\"mentor-course text-center\"><h2 _ngcontent-xax-c233=\"\">Welcome to <br _ngcontent-xax-c233=\"\">Pratyaksh Ayurveda.</h2><p _ngcontent-xax-c233=\"\">Lorem Ipsum is simply dummy text of the printing and typesetting industry.</p></div></div><div _ngcontent-xax-c233=\"\" class=\"welcome-login\"><div _ngcontent-xax-c233=\"\" class=\"login-banner\"><img _ngcontent-xax-c233=\"\" src=\"../../../../assets/website-assets/img/login-img.png\" alt=\"Logo\" class=\"img-fluid\"></div><div _ngcontent-xax-c233=\"\" class=\"mentor-course text-center\"><h2 _ngcontent-xax-c233=\"\">Welcome to <br _ngcontent-xax-c233=\"\">Pratyaksh Ayurveda.</h2><p _ngcontent-xax-c233=\"\">Lorem Ipsum is simply dummy text of the printing and typesetting industry.</p></div></div></div></div><div _ngcontent-xax-c233=\"\" class=\"col-md-8 login-wrap-bg\"><div _ngcontent-xax-c233=\"\" class=\"login-wrapper\"><div _ngcontent-xax-c233=\"",
+  "structure": {
+    "tag": "app-root",
+    "id": "",
+    "cls": "",
+    "children": [
+      {
+        "tag": "router-outlet",
+        "id": "",
+        "cls": "",
+        "children": []
+      },
+      {
+        "tag": "app-auth",
+        "id": "",
+        "cls": "",
+        "children": [
+          {
+            "tag": "router-outlet",
+            "id": "",
+            "cls": "",
+            "children": []
+          },
+          {
+            "tag": "app-login",
+            "id": "",
+            "cls": "",
+            "children": [
+              {
+                "tag": "div",
+                "id": "",
+                "cls": ".main-wrapper.log-wrap",
+                "children": [
+                  {
+                    "tag": "div",
+                    "id": "",
+                    "cls": ".row",
+                    "children": [
+                      {
+                        "tag": "div",
+                        "id": "",
+                        "cls": ".col-md-4.login-bg",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "id": "",
+                            "cls": ".owl-carousel.login-slide.owl-theme",
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "div",
+                        "id": "",
+                        "cls": ".col-md-8.login-wrap-bg",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "id": "",
+                            "cls": ".login-wrapper",
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "",
+                "cls": ".modal",
+                "children": [
+                  {
+                    "tag": "div",
+                    "id": "",
+                    "cls": ".modal-dialog",
+                    "children": [
+                      {
+                        "tag": "form",
+                        "id": "",
+                        "cls": ".ng-untouched.ng-pristine.ng-invalid",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "id": "",
+                            "cls": ".modal-content.rounded-5",
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "app-spinner",
+        "id": "",
+        "cls": "",
+        "children": [
+          {
+            "tag": "div",
+            "id": "#overlay",
+            "cls": "",
+            "children": [
+              {
+                "tag": "div",
+                "id": "#loaderv2",
+                "cls": "",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+import fs from 'node:fs';import path from 'node:path';import {spawn} from 'node:child_process';import mysql from 'mysql2/promise';import 'dotenv/config';
+if(process.env.DB_HOST!=='127.0.0.1'||process.env.DB_PORT!=='3307'||process.env.DB_NAME!=='ayurvedasidhi_migration_test')throw Error('Only the isolated local MariaDB instance is allowed.');
+const root=path.resolve('.local-tools'),base=path.join(root,'mariadb'),dist=fs.readdirSync(base)[0];
+const child=spawn(path.join(base,dist,'bin/mariadbd.exe'),['--datadir='+path.join(root,'mysql-data'),'--port=3307','--bind-address=127.0.0.1','--character-set-server=utf8mb4','--collation-server=utf8mb4_bin'],{windowsHide:true,detached:true,stdio:'ignore'});child.unref();
+for(let i=0;i<60;i++){try{const c=await mysql.createConnection({host:'127.0.0.1',port:3307,user:process.env.DB_USER,password:process.env.DB_PASSWORD});await c.end();fs.writeFileSync(path.join(root,'mysql.pid'),String(child.pid));console.log('Local MariaDB is available.');break;}catch{await new Promise(r=>setTimeout(r,500));}}

@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { cleanupDemoData, restoreCleanup, isDemoEmail } from '../server/demoDataCleanup.js';
+test('cleanup targets proven test identities and preserves real records; archive restores rows', async () => {
+  const db = new DatabaseSync(':memory:');
+  await db.exec(`CREATE TABLE students(id TEXT PRIMARY KEY,email TEXT);CREATE TABLE admin_users(id TEXT PRIMARY KEY,email TEXT);CREATE TABLE payment_orders(id TEXT PRIMARY KEY,student_id TEXT REFERENCES students(id),provider TEXT);CREATE TABLE memberships(id TEXT PRIMARY KEY,student_id TEXT REFERENCES students(id));
+    INSERT INTO students VALUES ('test','scholar_123@pratyakshayurveda.com'),('real','someone@gmail.com');
+    INSERT INTO payment_orders VALUES ('test-order','test','razorpay'),('real-order','real','razorpay');INSERT INTO memberships VALUES ('mem','test');
+    INSERT INTO admin_users VALUES ('admin_owner_root','mukeshk65018@gmail.com'),('admin_fin_01','finance@pratyakshayurveda.com');`);
+  assert.equal(cleanupDemoData(db).applied, false);
+  assert.equal((await db.prepare('SELECT count(*) AS n FROM students').get()).n, 2);
+  const result = cleanupDemoData(db, { apply: true });
+  assert.equal((await db.prepare('SELECT email FROM students').get()).email, 'someone@gmail.com');
+  assert.equal((await db.prepare('SELECT id FROM payment_orders').get()).id, 'real-order');
+  assert.equal(cleanupDemoData(db, { apply: true }).applied, false);
+  assert.ok(restoreCleanup(db, result.runId) > 0);
+  assert.equal((await db.prepare('SELECT count(*) AS n FROM students').get()).n, 2);
+  assert.equal(isDemoEmail('realtest@gmail.com'), false);
+  assert.equal(isDemoEmail('scholar_123@pratyakshayurveda.com'), true);
+  db.close();
+});

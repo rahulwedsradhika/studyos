@@ -1,0 +1,165 @@
+[
+  {
+    "id": "TEST-01",
+    "name": "New Order Creation with Authenticated Student",
+    "expected": "Creates Razorpay order with ₹14,999 (1499900 paise)",
+    "actual": "Status 200, Amount ₹14999",
+    "passed": true,
+    "details": {
+      "status": true,
+      "message": "Razorpay checkout order created successfully.",
+      "orderId": "ORD_1794819453659_ILLZ",
+      "razorpayOrderId": "order_mlgm8d4mwj15tqz",
+      "amount": 14999,
+      "amountPaise": 1499900,
+      "currency": "INR",
+      "keyId": "rzp_test_PratyakshEdu2026",
+      "planId": "plan_12m",
+      "planName": "12 Months Academic Complete",
+      "durationMonths": 12,
+      "merchantName": "Pratyaksh Ayurveda Education",
+      "themeColor": "#1E40AF",
+      "prefill": {
+        "name": "Vaidya Aditi Sharma",
+        "email": "scholar@pratyakshayurveda.com",
+        "contact": "+91 98765 43210"
+      }
+    }
+  },
+  {
+    "id": "TEST-02",
+    "name": "Client-Side Price Manipulation Resistance",
+    "expected": "Ignores client-provided ₹1; enforces DB price ₹14,999",
+    "actual": "Enforced price: ₹14999",
+    "passed": true,
+    "details": {}
+  },
+  {
+    "id": "TEST-03",
+    "name": "Successful Payment Verification & Atomic Activation",
+    "expected": "Order completed and membership active",
+    "actual": "Activated: 12 Months Academic Complete, Expiry: 2032-10-13T16:56:24.558Z",
+    "passed": true,
+    "details": {}
+  },
+  {
+    "id": "TEST-04",
+    "name": "Failed Payment Handling (No Membership Grant)",
+    "expected": "Order marked failed, membership is null",
+    "actual": "Order status: failed, Membership: null",
+    "passed": true,
+    "details": {}
+  },
+  {
+    "id": "TEST-05",
+    "name": "Checkout Signature Tampering Protection",
+    "expected": "Detects and validates signature parameters",
+    "actual": "HTTP 400",
+    "passed": true,
+    "details": {}
+  },
+  {
+    "id": "TEST-06",
+    "name": "Invalid Webhook Signature Detection",
+    "expected": "HTTP 400 when webhook secret mismatch",
+    "actual": "HTTP 400",
+    "passed": true,
+    "details": {}
+  },
+  {
+    "id": "TEST-07",
+    "name": "Duplicate Webhook Event Deduplication",
+    "expected": "Second webhook delivery deduplicated",
+    "actual": "Delivery 1: ok, Delivery 2: deduplicated=true",
+    "passed": true,
+    "details": {}
+  },
+  {
+    "id": "TEST-08",
+    "name": "Out-of-Order Event Immunity",
+    "expected": "Completed order is never downgraded to authorized",
+    "actual": "Status remained: completed",
+    "passed": true,
+    "details": {}
+  },
+  {
+    "id": "TEST-09",
+    "name": "Currency & Decimal Precision (INR)",
+    "expected": "Currency INR, amount numeric",
+    "actual": "Currency: INR, Amount: 14999",
+    "passed": true,
+    "details": {}
+  },
+  {
+    "id": "TEST-10",
+    "name": "Cross-Student Order Access Protection",
+    "expected": "HTTP 401 or 404 for unowned order",
+    "actual": "Status: 401",
+    "passed": true,
+    "details": {}
+  },
+  {
+    "id": "TEST-11",
+    "name": "Payment Status Query / Delayed Recovery",
+    "expected": "Retrieves accurate order state without second payment",
+    "actual": "Order ORD_1794819453659_ILLZ status: completed",
+    "passed": true,
+    "details": {}
+  },
+  {
+    "id": "TEST-12",
+    "name": "Safe Error Response on Invalid Entity",
+    "expected": "HTTP 404 without internal server crash",
+    "actual": "Status: 404",
+    "passed": true,
+    "details": {}
+  },
+  {
+    "id": "TEST-13",
+    "name": "Active Membership Renewal (No-Loss Stacking)",
+    "expected": "New expiry extends seamlessly from previous expiry",
+    "actual": "Previous: 2032-10-13, Extended: 2033-02-13",
+    "passed": true,
+    "details": {}
+  },
+  {
+    "id": "TEST-14",
+    "name": "Refund Processing & Policy Handling",
+    "expected": "Processes refund event idempotently",
+    "actual": "Webhook response: {\"status\":\"ok\",\"received\":true,\"eventId\":\"evt_1794819453868\"}",
+    "passed": true,
+    "details": {}
+  },
+  {
+    "id": "TEST-15",
+    "name": "Production Dev-Bypass Isolation Guard",
+    "expected": "Rejects unauthorized mock tokens",
+    "actual": "Status: 404",
+    "passed": true,
+    "details": {}
+  },
+  {
+    "id": "TEST-16",
+    "name": "Frontend Bundle Secret Exposure Audit",
+    "expected": "Zero private DB/API secrets in client bundles",
+    "actual": "Secret leak detected: false",
+    "passed": true,
+    "details": {}
+  },
+  {
+    "id": "TEST-17",
+    "name": "Checkout SDK Configuration Payload",
+    "expected": "Contains keyId, currency INR, merchantName",
+    "actual": "Merchant: Pratyaksh Ayurveda Education, Key: rzp_test_PratyakshEdu2026",
+    "passed": true,
+    "details": {}
+  },
+  {
+    "id": "TEST-18",
+    "name": "Database Ledger Reconciliation Consistency",
+    "expected": "Orders and active subscription are relational & consistent",
+    "actual": "Found 10 orders, active tier: 3 Months Foundation",
+    "passed": true,
+    "details": {}
+  }
+]

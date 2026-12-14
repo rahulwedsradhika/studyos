@@ -1,0 +1,82 @@
+[
+  {
+    "sel": "app-base-header",
+    "idx": 28463
+  },
+  {
+    "sel": "app-student-review",
+    "idx": 217673
+  },
+  {
+    "sel": "app-header",
+    "idx": 249850
+  },
+  {
+    "sel": "app-sidenav",
+    "idx": 257086
+  },
+  {
+    "sel": "app-student-footer",
+    "idx": 265075
+  },
+  {
+    "sel": "app-student-header",
+    "idx": 266159
+  },
+  {
+    "sel": "app-student-sidenav",
+    "idx": 273315
+  },
+  {
+    "sel": "app-student",
+    "idx": 275443
+  },
+  {
+    "sel": "app-student-courses",
+    "idx": 312120
+  },
+  {
+    "sel": "app-student-sub-course",
+    "idx": 316021
+  },
+  {
+    "sel": "app-studentdashboard",
+    "idx": 320855
+  },
+  {
+    "sel": "app-student-tests",
+    "idx": 360848
+  },
+  {
+    "sel": "app-student-tests-paper",
+    "idx": 364174
+  },
+  {
+    "sel": "app-student-tests-paper-details",
+    "idx": 371606
+  },
+  {
+    "sel": "app-student-my-task",
+    "idx": 397285
+  },
+  {
+    "sel": "app-student-rank-list",
+    "idx": 402222
+  },
+  {
+    "sel": "app-edit-student-profile",
+    "idx": 425472
+  },
+  {
+    "sel": "mat-calendar-header",
+    "idx": 2222064
+  },
+  {
+    "sel": "mat-step-header",
+    "idx": 2385643
+  },
+  {
+    "sel": "mat-tab-header",
+    "idx": 2454884
+  }
+]

@@ -1,0 +1,224 @@
+[
+  {
+    "url": "https://portal.pratyakshayurveda.in/api/category/active",
+    "status": 200,
+    "type": "xhr",
+    "bodyPreview": "{\"status\":true,\"message\":\"Active category list retrieved successfully\",\"data\":[{\"tab\":\"Get Accelerated\",\"detail\":\"Prepare For The Specialization\\r\\n\",\"img\":\"upload/Aiapget 1.png\",\"isActive\":1,\"createdBy\":\"\",\"updatedBy\":\"User3A\",\"_id\":\"63745016ab8725670aed2a32\",\"name\":\"AIAPGET\",\"createdAt\":\"2022-11-16T02:51:02.504Z\",\"updatedAt\":\"2025-10-10T14:14:24.617Z\",\"__v\":0},{\"tab\":\"Start Growing\",\"detail\":\"Learn The Concepts\\r\\n\",\"img\":\"upload/1761215591667_student5.jpg\",\"isActive\":1,\"createdBy\":\"\",\"updated"
+  },
+  {
+    "url": "https://pratyakshayurveda.in/assets/website-assets/js/sidenav.js?_=1794414088486",
+    "status": 200,
+    "type": "xhr",
+    "bodyPreview": "(function (jQuery) {\r\n\r\n    function setMenuEvent() {\r\n        if (jQuery(window).width() <= 991) {\r\n            var Sidemenu = function () {\r\n                this.jQuerymenuItem = jQuery('.main-nav a');\r\n            };\r\n            function init() {\r\n                var jQuerythis = Sidemenu;\r\n                document.querySelectorAll('.main-nav a').forEach(function (element) {\r\n                    element.addEventListener('click', function (e) {\r\n                        if (jQuery(this).parent"
+  },
+  {
+    "url": "https://portal.pratyakshayurveda.in/api/statistics/increment-students-visited",
+    "status": 200,
+    "type": "xhr",
+    "bodyPreview": "{\"status\":true,\"message\":\"Students visited count incremented successfully\",\"data\":{\"studentsVisited\":159674,\"totalVisitors\":159674}}"
+  },
+  {
+    "url": "https://portal.pratyakshayurveda.in/api/statistics/site",
+    "status": 200,
+    "type": "xhr",
+    "bodyPreview": "{\"status\":true,\"message\":\"Statistics calculated successfully\",\"cached\":false,\"data\":{\"studentsVisited\":159673,\"hoursWatched\":35486,\"questionsPracticed\":8189465,\"testsSolved\":102447}}"
+  },
+  {
+    "url": "https://portal.pratyakshayurveda.in/api/statistics/site",
+    "status": 200,
+    "type": "xhr",
+    "bodyPreview": "{\"status\":true,\"message\":\"Statistics fetched from cache\",\"cached\":true,\"data\":{\"studentsVisited\":159673,\"hoursWatched\":35486,\"questionsPracticed\":8189465,\"testsSolved\":102447}}"
+  },
+  {
+    "url": "https://www.google-analytics.com/g/collect?v=2&tid=G-87K1ED491F&gtm=45je6b91v9209292390za20ozb9208454204zd9208454204xf1&_p=1794414086428&gcd=13l3l3l3l1l1&npa=0&dma=0&cid=906968158.1794414098&frm=0&ngs=1&pscdl=noapi&rcb=13&sr=800x600&uaa=x86&uab=64&uafvl=Not-A.Brand%3B99.0.0.0%7CGoogle%2520Chrome%3B157.0.8103.50%7CChromium%3B157.0.8103.50&uam=&uamb=0&uap=Windows&uapv=19.0.0&uaw=0&ul=en-us&_s=1&tag_exp=115616985~115938465~115938468~118897920~118897930~120213116~120385423~120412528~120420414~120469145~120469153~121246026~121246034~123329123~123785232~124170881&sid=1794414098&sct=1&seg=0&dl=https%3A%2F%2Fpratyakshayurveda.in%2F&dt=Pratyaksh%20Ayurveda%20-%20%231%20AIAPGET%20%26%20BAMS%20Coaching%20Online%20%7C%20Ayurveda%20Exam%20Preparation&en=page_view&_fv=1&_nsi=1&_ss=1&tfd=12782",
+    "status": 204,
+    "type": "fetch",
+    "bodyPreview": null
+  },
+  {
+    "url": "https://pratyakshayurveda.in/cdn-cgi/rum?",
+    "status": 204,
+    "type": "xhr",
+    "bodyPreview": null
+  },
+  {
+    "url": "https://api.interakt.ai/v1/public/chat-widget/?widget_token=2JLem6kZJip319Bkgtg5Dyzabq78Rkt8",
+    "status": 200,
+    "type": "xhr",
+    "bodyPreview": "{\"result\":true,\"message\":\"Request Chat Widget Found\",\"data\":{\"created_at_utc\":\"2026-01-12T07:24:02+0000\",\"modified_at_utc\":\"2026-01-19T08:52:26+0000\",\"widget_token\":\"2JLem6kZJip319Bkgtg5Dyzabq78Rkt8\",\"used_on\":\"a95d55bc-7420-4d73-85dc-0615e1ac1240\",\"form_factor\":\"Full\",\"rendering_device\":\"Both\",\"widget_position_desktop\":\"BottomRight\",\"widget_position_mobile\":\"BottomRight\",\"color_type\":\"Gradient\",\"color_hex_from\":\"#12C665\",\"color_hex_to\":\"#009446\",\"button_text\":\"Chat with us\",\"image_url\":\"None\",\""
+  },
+  {
+    "url": "https://b.clarity.ms/collect",
+    "status": 204,
+    "type": "xhr",
+    "bodyPreview": null
+  },
+  {
+    "url": "https://b.clarity.ms/collect",
+    "status": 204,
+    "type": "xhr",
+    "bodyPreview": null
+  },
+  {
+    "url": "https://b.clarity.ms/collect",
+    "status": 204,
+    "type": "xhr",
+    "bodyPreview": null
+  },
+  {
+    "url": "https://www.google-analytics.com/g/collect?v=2&tid=G-87K1ED491F&gtm=45je6b91v9209292390za20gzb9208454204zd9208454204xf1&_p=1794414086428&gcd=13l3l3l3l1l1&npa=0&dma=0&_eu=AEAAAAQ&ae=a&cid=906968158.1794414098&frm=0&ngs=1&pscdl=noapi&rcb=13&sr=800x600&uaa=x86&uab=64&uafvl=Not-A.Brand%3B99.0.0.0%7CGoogle%2520Chrome%3B157.0.8103.50%7CChromium%3B157.0.8103.50&uam=&uamb=0&uap=Windows&uapv=19.0.0&uaw=0&ul=en-us&_s=2&tag_exp=115616985~115938465~115938468~118897920~118897930~120213116~120385423~120412528~120420414~120469145~120469153~121246026~121246034~123329123~123785232~124170881&sid=1794414098&sct=1&seg=0&dl=https%3A%2F%2Fpratyakshayurveda.in%2F&dt=Pratyaksh%20Ayurveda%20-%20%231%20AIAPGET%20%26%20BAMS%20Coaching%20Online%20%7C%20Ayurveda%20Exam%20Preparation&en=scroll&epn.percent_scrolled=90&_et=13&tfd=17805",
+    "status": 204,
+    "type": "fetch",
+    "bodyPreview": null
+  },
+  {
+    "url": "https://pratyakshayurveda.in/cdn-cgi/rum?",
+    "status": 204,
+    "type": "xhr",
+    "bodyPreview": null
+  },
+  {
+    "url": "https://pratyakshayurveda.in/cdn-cgi/rum?",
+    "status": 204,
+    "type": "xhr",
+    "bodyPreview": null
+  },
+  {
+    "url": "https://pratyakshayurveda.in/cdn-cgi/rum?",
+    "status": 204,
+    "type": "xhr",
+    "bodyPreview": null
+  },
+  {
+    "url": "https://pratyakshayurveda.in/cdn-cgi/rum?",
+    "status": 204,
+    "type": "xhr",
+    "bodyPreview": null
+  },
+  {
+    "url": "https://pratyakshayurveda.in/cdn-cgi/rum?",
+    "status": 204,
+    "type": "xhr",
+    "bodyPreview": null
+  },
+  {
+    "url": "https://pratyakshayurveda.in/cdn-cgi/rum?",
+    "status": 204,
+    "type": "xhr",
+    "bodyPreview": null
+  },
+  {
+    "url": "https://pratyakshayurveda.in/cdn-cgi/rum?",
+    "status": 204,
+    "type": "xhr",
+    "bodyPreview": null
+  },
+  {
+    "url": "https://pratyakshayurveda.in/cdn-cgi/rum?",
+    "status": 204,
+    "type": "xhr",
+    "bodyPreview": null
+  },
+  {
+    "url": "https://pratyakshayurveda.in/cdn-cgi/rum?",
+    "status": 204,
+    "type": "xhr",
+    "bodyPreview": null
+  },
+  {
+    "url": "https://pratyakshayurveda.in/cdn-cgi/rum?",
+    "status": 204,
+    "type": "xhr",
+    "bodyPreview": null
+  },
+  {
+    "url": "https://pratyakshayurveda.in/cdn-cgi/rum?",
+    "status": 204,
+    "type": "xhr",
+    "bodyPreview": null
+  },
+  {
+    "url": "https://pratyakshayurveda.in/cdn-cgi/rum?",
+    "status": 204,
+    "type": "xhr",
+    "bodyPreview": null
+  },
+  {
+    "url": "https://pratyakshayurveda.in/cdn-cgi/rum?",
+    "status": 204,
+    "type": "xhr",
+    "bodyPreview": null
+  },
+  {
+    "url": "https://pratyakshayurveda.in/cdn-cgi/rum?",
+    "status": 204,
+    "type": "xhr",
+    "bodyPreview": null
+  },
+  {
+    "url": "https://pratyakshayurveda.in/cdn-cgi/rum?",
+    "status": 204,
+    "type": "xhr",
+    "bodyPreview": null
+  },
+  {
+    "url": "https://pratyakshayurveda.in/cdn-cgi/rum?",
+    "status": 204,
+    "type": "xhr",
+    "bodyPreview": null
+  },
+  {
+    "url": "https://pratyakshayurveda.in/cdn-cgi/rum?",
+    "status": 204,
+    "type": "xhr",
+    "bodyPreview": null
+  },
+  {
+    "url": "https://www.google-analytics.com/g/collect?v=2&tid=G-87K1ED491F&gtm=45je6b91v9209292390za20ozb9208454204zd9208454204xf1&_p=1794414170170&gcd=13l3l3l3l1l1&npa=0&dma=0&_eu=AAAAAAQ&cid=906968158.1794414098&frm=0&ngs=1&pscdl=noapi&rcb=0&sr=390x844&uaa=x86&uab=64&uafvl=Not-A.Brand%3B99.0.0.0%7CGoogle%2520Chrome%3B157.0.8103.50%7CChromium%3B157.0.8103.50&uam=&uamb=0&uap=Windows&uapv=19.0.0&uaw=0&ul=en-us&_s=1&tag_exp=115616986~115938465~115938468~118897920~118897930~119860443~120213116~120385423~120412526~120420416~120469145~120469153~121246026~121246034~123329125~124170883&sid=1794414098&sct=1&seg=1&dl=https%3A%2F%2Fpratyakshayurveda.in%2F&dt=Pratyaksh%20Ayurveda%20-%20%231%20AIAPGET%20%26%20BAMS%20Coaching%20Online%20%7C%20Ayurveda%20Exam%20Preparation&en=page_view&tfd=476",
+    "status": 204,
+    "type": "fetch",
+    "bodyPreview": null
+  },
+  {
+    "url": "https://pratyakshayurveda.in/assets/website-assets/js/sidenav.js?_=1794414172189",
+    "status": 200,
+    "type": "xhr",
+    "bodyPreview": "(function (jQuery) {\r\n\r\n    function setMenuEvent() {\r\n        if (jQuery(window).width() <= 991) {\r\n            var Sidemenu = function () {\r\n                this.jQuerymenuItem = jQuery('.main-nav a');\r\n            };\r\n            function init() {\r\n                var jQuerythis = Sidemenu;\r\n                document.querySelectorAll('.main-nav a').forEach(function (element) {\r\n                    element.addEventListener('click', function (e) {\r\n                        if (jQuery(this).parent"
+  },
+  {
+    "url": "https://portal.pratyakshayurveda.in/api/category/active",
+    "status": 304,
+    "type": "xhr",
+    "bodyPreview": "{\"status\":true,\"message\":\"Active category list retrieved successfully\",\"data\":[{\"tab\":\"Get Accelerated\",\"detail\":\"Prepare For The Specialization\\r\\n\",\"img\":\"upload/Aiapget 1.png\",\"isActive\":1,\"createdBy\":\"\",\"updatedBy\":\"User3A\",\"_id\":\"63745016ab8725670aed2a32\",\"name\":\"AIAPGET\",\"createdAt\":\"2022-11-16T02:51:02.504Z\",\"updatedAt\":\"2025-10-10T14:14:24.617Z\",\"__v\":0},{\"tab\":\"Start Growing\",\"detail\":\"Learn The Concepts\\r\\n\",\"img\":\"upload/1761215591667_student5.jpg\",\"isActive\":1,\"createdBy\":\"\",\"updated"
+  },
+  {
+    "url": "https://api.interakt.ai/v1/public/chat-widget/?widget_token=2JLem6kZJip319Bkgtg5Dyzabq78Rkt8",
+    "status": 200,
+    "type": "xhr",
+    "bodyPreview": "{\"result\":true,\"message\":\"Request Chat Widget Found\",\"data\":{\"created_at_utc\":\"2026-01-12T07:24:02+0000\",\"modified_at_utc\":\"2026-01-19T08:52:26+0000\",\"widget_token\":\"2JLem6kZJip319Bkgtg5Dyzabq78Rkt8\",\"used_on\":\"a95d55bc-7420-4d73-85dc-0615e1ac1240\",\"form_factor\":\"Full\",\"rendering_device\":\"Both\",\"widget_position_desktop\":\"BottomRight\",\"widget_position_mobile\":\"BottomRight\",\"color_type\":\"Gradient\",\"color_hex_from\":\"#12C665\",\"color_hex_to\":\"#009446\",\"button_text\":\"Chat with us\",\"image_url\":\"None\",\""
+  },
+  {
+    "url": "https://pratyakshayurveda.in/cdn-cgi/rum?",
+    "status": 204,
+    "type": "xhr",
+    "bodyPreview": null
+  },
+  {
+    "url": "https://b.clarity.ms/collect",
+    "status": 204,
+    "type": "xhr",
+    "bodyPreview": null
+  },
+  {
+    "url": "https://b.clarity.ms/collect",
+    "status": 204,
+    "type": "xhr",
+    "bodyPreview": null
+  },
+  {
+    "url": "https://www.google-analytics.com/g/collect?v=2&tid=G-87K1ED491F&gtm=45je6b91v9209292390za20gzb9208454204zd9208454204xf1&_p=1794414170170&gcd=13l3l3l3l1l1&npa=0&dma=0&_eu=AEAAAAQ&ae=a&cid=906968158.1794414098&frm=0&ngs=1&pscdl=noapi&rcb=0&sr=390x844&uaa=x86&uab=64&uafvl=Not-A.Brand%3B99.0.0.0%7CGoogle%2520Chrome%3B157.0.8103.50%7CChromium%3B157.0.8103.50&uam=&uamb=0&uap=Windows&uapv=19.0.0&uaw=0&ul=en-us&_s=2&tag_exp=115616986~115938465~115938468~118897920~118897930~119860443~120213116~120385423~120412526~120420416~120469145~120469153~121246026~121246034~123329125~124170883&sid=1794414098&sct=1&seg=1&dl=https%3A%2F%2Fpratyakshayurveda.in%2F&dt=Pratyaksh%20Ayurveda%20-%20%231%20AIAPGET%20%26%20BAMS%20Coaching%20Online%20%7C%20Ayurveda%20Exam%20Preparation&en=scroll&epn.percent_scrolled=90&_et=89&tfd=5482",
+    "status": 204,
+    "type": "fetch",
+    "bodyPreview": null
+  }
+]

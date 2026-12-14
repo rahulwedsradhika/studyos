@@ -1,0 +1,44 @@
+name: Student live content verification
+
+on:
+  push:
+    branches:
+      - feature/student-live-content-sync
+      - fix/ipados-video-playback
+      - feature/student-v3-design-system
+      - fix/ipad-direct-embedded-player
+      - fix/safari-video-fallback-glass-ui
+      - fix/universal-video-controls
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Test live content adapter with mock API
+        run: npm run test:content-sync
+      - name: Test Vercel API adapter
+        run: npm run test:preview-api
+      - name: Verify practice and exam question mapping
+        run: npm run test:paper
+      - name: Test iPadOS video compatibility
+        run: npm run test:ipad-video
+      - name: Verify V3 UI contrast and navigation
+        run: npm run test:ui-v3
+      - name: Verify direct embedded player without thumbnail
+        run: npm run test:inline-video
+      - name: Verify Safari-only video recovery and glass navigation
+        run: npm run test:safari-fallback
+      - name: Build frontend
+        run: npm run build

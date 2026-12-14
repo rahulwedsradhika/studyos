@@ -1,0 +1,1 @@
+class l{constructor(){this.currentYear=(new Date).getFullYear(),this.companyName="PRATYAKSH AYURVEDA SOLUTIONS PRIVATE LIMITED"}ngOnInit(){}}return l.\u0275fac=function(t){return new(t||l)},l.\u0275cmp=e.Xpm({type:l,

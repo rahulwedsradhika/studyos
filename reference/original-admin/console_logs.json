@@ -1,0 +1,30 @@
+[
+  {
+    "type": "error",
+    "text": "Failed to load resource: the server responded with a status of 404 ()"
+  },
+  {
+    "type": "error",
+    "text": "Failed to load resource: the server responded with a status of 404 ()"
+  },
+  {
+    "type": "error",
+    "text": "Failed to load resource: the server responded with a status of 404 ()"
+  },
+  {
+    "type": "verbose",
+    "text": "[DOM] Input elements should have autocomplete attributes (suggested: \"current-password\"): (More info: https://goo.gl/9p2vKq) %o"
+  },
+  {
+    "type": "warn",
+    "text": "jQuery.Deferred exception: jQuery(...).tooltip is not a function TypeError: jQuery(...).tooltip is not a function\n    at HTMLDocument.<anonymous> (https://pratyakshayurveda.in/assets/website-assets/js/script.js:76:46)\n    at l (https://pratyakshayurveda.in/assets/js/vendors.min.js:2:29375)\n    at c (https://pratyakshayurveda.in/assets/js/vendors.min.js:2:29677)\n    at L.<computed> (https://pratyakshayurveda.in/polyfills.js:1:28190)\n    at v.invokeTask (https://pratyakshayurveda.in/polyfills.js:1:7173)\n    at M.runTask (https://pratyakshayurveda.in/polyfills.js:1:2568)\n    at invokeTask (https://pratyakshayurveda.in/polyfills.js:1:8224)\n    at invoke (https://pratyakshayurveda.in/polyfills.js:1:8125)\n    at m.args.<computed> (https://pratyakshayurveda.in/polyfills.js:1:27902) undefined"
+  },
+  {
+    "type": "error",
+    "text": "Failed to load resource: the server responded with a status of 404 ()"
+  },
+  {
+    "type": "log",
+    "text": "[node HTMLIFrameElement]"
+  }
+]

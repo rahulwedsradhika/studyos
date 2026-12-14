@@ -1,0 +1,49 @@
+{
+  "name": "pratyakshayurveda",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "db:migrate": "node database/migrate.mjs",
+    "db:import": "node database/import/migrate_sqlite_to_mysql.js",
+    "test:mysql": "node scripts/run_mysql_tests.mjs",
+    "test:deployment": "node scripts/run_deployment_tests.mjs",
+    "security:secrets": "node scripts/scan_secrets.mjs",
+    "server": "node server/index.js",
+    "build:api": "node --check server/index.js",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test:content-sync": "node --test tests/verify_live_content_sync.test.mjs",
+    "test:preview-api": "node --test tests/verify_vercel_api.test.mjs",
+    "test:paper": "node --test tests/verify_live_test_paper.test.mjs",
+    "test:ipad-video": "node --test tests/verify_ipados_video.test.mjs",
+    "test:ui-v3": "node --test tests/verify_ui_v3_design.test.mjs",
+    "test:inline-video": "node --test tests/verify_inline_lecture_player.test.mjs",
+    "test:safari-fallback": "node --test tests/verify_safari_fallback_glass.test.mjs"
+  },
+  "keywords": [],
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.119.0",
+    "cors": "^2.8.6",
+    "dompurify": "^3.4.18",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "google-auth-library": "^11.3.4",
+    "lucide-react": "^1.72.0",
+    "mysql2": "^3.24.6",
+    "nodemailer": "^10.6.0",
+    "puppeteer-core": "^25.17.0",
+    "razorpay": "^2.9.8",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.5",
+    "vite": "6.4.6",
+    "@vitejs/plugin-react": "4.7.0"
+  }
+}

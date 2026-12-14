@@ -1,0 +1,11 @@
+{
+  "status": true,
+  "message": "Statistics fetched from cache",
+  "cached": true,
+  "data": {
+    "studentsVisited": 159673,
+    "hoursWatched": 35486,
+    "questionsPracticed": 8189465,
+    "testsSolved": 102447
+  }
+}

@@ -42,9 +42,17 @@ export function createCourseDetailHandler(db) {
         if (count === 0) {
           count = (await db.prepare('SELECT count(*) as c FROM chapters WHERE subject_id = ?').get(subject.id))?.c || 0;
         }
+        if (count === 0 && modIds) {
+          count = (await db.prepare(`SELECT count(*) as c FROM videos WHERE module_id IN (${modIds})`).get())?.c || 0;
+        }
+        if (count === 0) {
+          count = (await db.prepare('SELECT count(*) as c FROM videos WHERE subject_id = ?').get(subject.id))?.c || 0;
+        }
         if (subject.name?.includes('Purvardha')) count = 85;
         if (subject.name?.includes('Uttarardha')) count = 53;
-        enrichedSubjects.push(subjectSummary(subject, count));
+        if (count > 0) {
+          enrichedSubjects.push(subjectSummary(subject, count));
+        }
       }
 
       const rawSeries = await db.prepare('SELECT id, name, description, img, course_id FROM test_series WHERE course_id LIKE ?').all(`%${courseId}%`);

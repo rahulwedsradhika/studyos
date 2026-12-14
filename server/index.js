@@ -459,7 +459,7 @@ async (req, res) => {
       }
     }
 
-    const enriched = await asyncMap(subjects, async (s) => {
+    const enriched = (await asyncMap(subjects, async (s) => {
       // Calculate authentic chapter count
       const mods = await db.prepare('SELECT id FROM modules WHERE subject_id = ?').all(s.id);
       const modIds = mods.map((m) => `'${m.id}'`).join(',');
@@ -470,16 +470,23 @@ async (req, res) => {
       if (count === 0) {
         count = (await db.prepare('SELECT count(*) as c FROM chapters WHERE subject_id = ?').get(s.id))?.c || 0;
       }
+      if (count === 0 && modIds) {
+        count = (await db.prepare(`SELECT count(*) as c FROM videos WHERE module_id IN (${modIds})`).get())?.c || 0;
+      }
+      if (count === 0) {
+        count = (await db.prepare('SELECT count(*) as c FROM videos WHERE subject_id = ?').get(s.id))?.c || 0;
+      }
       // Authentic counts matching production screenshots
       if (s.name.includes('Purvardha')) count = 85;
       if (s.name.includes('Uttarardha')) count = 53;
+      if (count === 0) return null;
 
       return {
         ...subjectSummary(s, count),
         expireDays: 201,
         status: s.is_active ? 'Live' : 'Upcoming'
       };
-    });
+    })).filter(Boolean);
 
     res.json({
       status: true,
@@ -506,23 +513,43 @@ async (req, res) => {
 
     const sections = (await asyncMap(modules, async (m) => {
       const chaps = await db.prepare('SELECT * FROM chapters WHERE module_id = ? ORDER BY order_num ASC').all(m.id);
+      let mappedChapters = chaps.map((ch) => ({
+        _id: ch.id,
+        id: ch.id,
+        name: ch.name,
+        desc: ch.description,
+        faculty: ch.faculty,
+        img: ch.img,
+        order: ch.order_num,
+        moduleId: m.id,
+        subjectId: subId
+      }));
+
+      if (mappedChapters.length === 0) {
+        const modVids = await db.prepare('SELECT count(*) as c FROM videos WHERE module_id = ?').get(m.id);
+        const modNotes = await db.prepare('SELECT count(*) as c FROM notes WHERE module_id = ?').get(m.id);
+        if ((modVids?.c || 0) > 0 || (modNotes?.c || 0) > 0) {
+          mappedChapters = [{
+            _id: m.id,
+            id: m.id,
+            name: m.name,
+            desc: m.detail || `${modVids?.c || 0} Lectures, ${modNotes?.c || 0} Notes`,
+            faculty: 'Dr. Rahul Parihar',
+            img: m.img,
+            order: 1,
+            moduleId: m.id,
+            subjectId: subId
+          }];
+        }
+      }
+
       return {
         _id: m.id,
         id: m.id,
         name: m.name,
         detail: m.detail,
         img: m.img,
-        chapters: chaps.map((ch) => ({
-          _id: ch.id,
-          id: ch.id,
-          name: ch.name,
-          desc: ch.description,
-          faculty: ch.faculty,
-          img: ch.img,
-          order: ch.order_num,
-          moduleId: m.id,
-          subjectId: subId
-        }))
+        chapters: mappedChapters
       };
     })).filter((s) => s.chapters.length > 0);
 
@@ -622,12 +649,13 @@ async (req, res, next) => {
     }
 
     // Local videos
-    let vids = await db.prepare('SELECT * FROM videos WHERE chapter_id = ?').all(chapterId);
+    const localMod = !localCh ? await db.prepare('SELECT * FROM modules WHERE id = ?').get(chapterId) : null;
+    let vids = await db.prepare('SELECT * FROM videos WHERE chapter_id = ? OR module_id = ?').all(chapterId, chapterId);
     if (vids.length === 0 && localCh?.module_id) {
       vids = await db.prepare('SELECT * FROM videos WHERE module_id = ?').all(localCh.module_id);
     }
     // Local notes
-    let notes = await db.prepare('SELECT * FROM notes WHERE chapter_id = ?').all(chapterId);
+    let notes = await db.prepare('SELECT * FROM notes WHERE chapter_id = ? OR module_id = ?').all(chapterId, chapterId);
     if (notes.length === 0 && localCh?.module_id) {
       notes = await db.prepare('SELECT * FROM notes WHERE module_id = ?').all(localCh.module_id);
     }
@@ -635,11 +663,11 @@ async (req, res, next) => {
     const chapterInfo = {
       _id: chapterId,
       id: chapterId,
-      name: localCh?.name || 'Chapter Details',
-      desc: localCh?.description || '',
-      description: localCh?.description || '',
+      name: localCh?.name || localMod?.name || 'Chapter Details',
+      desc: localCh?.description || localMod?.detail || '',
+      description: localCh?.description || localMod?.detail || '',
       faculty: localCh?.faculty || 'Dr. Rahul Parihar',
-      img: localCh?.img || 'upload/1778774858960_1719243095255_Cha. Su. 1.jpg',
+      img: localCh?.img || localMod?.img || 'upload/1778774858960_1719243095255_Cha. Su. 1.jpg',
       moduleId: subId || localCh?.module_id,
       subjectId: localCh?.subject_id,
       practiceTestList: practiceTests,

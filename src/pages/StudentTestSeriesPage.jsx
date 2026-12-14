@@ -10,17 +10,28 @@ export default function StudentTestSeriesPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
 
-  const loadSeries = () => {
+  const loadSeries = async () => {
     setLoading(true);
     setLoadError('');
-    fetch('/api/student/myTestSeries')
-      .then(r => r.json())
-      .then(d => {
-        if (d.status && Array.isArray(d.data)) setSeriesList(d.data);
-        else setLoadError(d?.message || 'Test series could not be loaded right now.');
-      })
-      .catch(() => setLoadError('Test series could not be loaded right now.'))
-      .finally(() => setLoading(false));
+    try {
+      const r = await fetch('/api/student/myTestSeries?summary=1');
+      const d = await r.json().catch(() => null);
+      if (r.ok && d?.status && Array.isArray(d.data)) {
+        setSeriesList(d.data);
+        return;
+      }
+      const r2 = await fetch('/api/test-series?summary=1');
+      const d2 = await r2.json().catch(() => null);
+      if (r2.ok && d2?.status && Array.isArray(d2.data)) {
+        setSeriesList(d2.data);
+        return;
+      }
+      setLoadError(d?.message || d2?.message || `Test series could not be loaded right now (HTTP ${r.status}).`);
+    } catch {
+      setLoadError('Test series could not be loaded right now.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {

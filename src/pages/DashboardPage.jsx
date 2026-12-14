@@ -26,7 +26,7 @@ export default function DashboardPage() {
     setLoadError(false);
     Promise.all([
       fetch('/api/course').then(r => r.json()).catch(() => ({ status: false })),
-      fetch('/api/student/myTestSeries').then(r => r.json()).catch(() => ({ status: false }))
+      fetch('/api/student/myTestSeries?summary=1').then(r => r.json()).catch(() => ({ status: false }))
     ])
       .then(([cRes, tRes]) => {
         if (cRes?.status && Array.isArray(cRes.data)) {

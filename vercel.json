@@ -10,7 +10,7 @@
     },
     {
       "source": "/upload/:path*",
-      "destination": "https://study-api.ayurvedasidhi.com/upload/:path*"
+      "destination": "https://portal.pratyakshayurveda.in/upload/:path*"
     },
     {
       "source": "/((?!api/|upload/|assets/|pwa/|sw\\.js|offline\\.html).*)",

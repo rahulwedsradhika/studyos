@@ -18,7 +18,8 @@ export async function studentFetch(input, options = {}) {
       const response = await window.fetch(input, { ...options, headers, signal: options.signal || controller.signal });
       if (timer) clearTimeout(timer);
       if (canRetry && attempt < maxAttempts - 1 && [429, 502, 503, 504].includes(response.status)) {
-        await new Promise((r) => setTimeout(r, attempt === 0 ? 350 : 800));
+        const delayMs = response.status === 429 ? (attempt === 0 ? 900 : 2000) : (attempt === 0 ? 400 : 900);
+        await new Promise((r) => setTimeout(r, delayMs));
         continue;
       }
       return response;

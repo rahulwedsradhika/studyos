@@ -881,6 +881,28 @@ app.get(['/api/test-series', '/api/student/myTestSeries', '/student/myTestSeries
           ELSE 12
         END, id ASC
     `).all();
+    const isSummary = req.query.summary === '1';
+    if (isSummary) {
+      const counts = await db.prepare('SELECT series_id, COUNT(*) AS cnt FROM test_papers GROUP BY series_id').all();
+      const countMap = new Map(counts.map((r) => [r.series_id, Number(r.cnt) || 0]));
+      const data = series.map((s) => {
+        const paperCount = countMap.get(s.id) || 0;
+        return {
+          _id: s.id,
+          id: s.id,
+          name: s.name,
+          title: s.name,
+          detail: s.description,
+          desc: s.description,
+          courseID: s.course_id,
+          img: s.img,
+          paperCount,
+          totalPaper: paperCount
+        };
+      }).filter((s) => s.paperCount > 0);
+      return res.json({ status: true, message: 'testSeries list', data });
+    }
+
     const papers = await db.prepare('SELECT * FROM test_papers').all();
 
     const data = series.map((s) => {
@@ -915,8 +937,7 @@ app.get(['/api/test-series', '/api/student/myTestSeries', '/student/myTestSeries
         img: s.img,
         paperCount: paps.length,
         totalPaper: paps.length,
-        papers: mappedPapers,
-        paperID: mappedPapers
+        papers: mappedPapers
       };
     }).filter((s) => s.papers.length > 0);
 

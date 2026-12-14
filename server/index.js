@@ -3304,7 +3304,7 @@ app.use((req, res) => {
   if (fs.existsSync(indexPath)) {
     res.sendFile(indexPath,{dotfiles:'allow'});
   } else {
-    res.send('Pratyaksh Ayurveda Localhost Replica Backend running. Run "npm run build" or "npm run dev" for frontend.');
+    res.status(200).type('text/plain').send('');
   }
 });
 

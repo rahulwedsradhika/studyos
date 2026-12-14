@@ -70,8 +70,9 @@ export function AppProvider({ children }) {
   };
 
   const fetchCart = async () => {
+    if (!localStorage.getItem('ayur_auth_token')) return;
     try {
-      const res = await fetch('/api/cart');
+      const res = await studentFetch('/api/cart');
       const data = await res.json();
       if (data.status) {
         setCart(data.data.items || []);
@@ -84,11 +85,11 @@ export function AppProvider({ children }) {
 
   useEffect(() => {
     fetchCart();
-  }, []);
+  }, [authenticatedUser?.id]);
 
   const addToCart = async (course) => {
     try {
-      const res = await fetch('/api/cart', {
+      const res = await studentFetch('/api/cart', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ courseId: course._id || course.id })
@@ -107,7 +108,7 @@ export function AppProvider({ children }) {
 
   const removeFromCart = async (itemId) => {
     try {
-      const res = await fetch(`/api/cart/${itemId}`, { method: 'DELETE' });
+      const res = await studentFetch(`/api/cart/${itemId}`, { method: 'DELETE' });
       const data = await res.json();
       if (data.status) {
         showToast('Item removed from bag', 'info');

@@ -124,11 +124,27 @@ const allowedOrigins=new Set((process.env.ALLOWED_ORIGINS||process.env.APP_URL||
 app.disable('x-powered-by');
 if(IS_PRODUCTION)app.set('trust proxy',1);
 app.use(cors({origin(origin,done){done(null,!origin||!IS_PRODUCTION||allowedOrigins.has(origin));}}));
+const PUBLIC_CACHEABLE_API_ROUTES = new Set([
+  '/api/category/active',
+  '/api/course',
+  '/api/course/active',
+  '/api/test-series',
+  '/api/membership/plans',
+  '/api/public/auth/providers',
+  '/api/payment/razorpay/config'
+]);
+
 app.use((req,res,next)=>{
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Referrer-Policy','no-referrer');
   if(IS_PRODUCTION)res.setHeader('Strict-Transport-Security','max-age=31536000');
-  if(req.path.startsWith('/api/'))res.setHeader('Cache-Control','no-store');
+  if(req.path.startsWith('/api/')){
+    if(req.method==='GET'&&PUBLIC_CACHEABLE_API_ROUTES.has(req.path)){
+      res.setHeader('Cache-Control','public, max-age=60, s-maxage=300, stale-while-revalidate=600');
+    } else {
+      res.setHeader('Cache-Control','no-store');
+    }
+  }
   if(IS_PRODUCTION&&req.method!=='GET'&&req.headers.origin&&!allowedOrigins.has(req.headers.origin))return res.status(403).json({status:false,message:'Untrusted request origin.'});
   next();
 });

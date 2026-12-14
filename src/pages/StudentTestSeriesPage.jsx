@@ -8,17 +8,23 @@ import PageContainer from '../components/shell/PageContainer';
 export default function StudentTestSeriesPage() {
   const [seriesList, setSeriesList] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
-  useEffect(() => {
+  const loadSeries = () => {
+    setLoading(true);
+    setLoadError('');
     fetch('/api/student/myTestSeries')
       .then(r => r.json())
       .then(d => {
-        if (d.status && d.data) {
-          setSeriesList(d.data);
-        }
+        if (d.status && Array.isArray(d.data)) setSeriesList(d.data);
+        else setLoadError(d?.message || 'Test series could not be loaded right now.');
       })
-      .catch(console.error)
+      .catch(() => setLoadError('Test series could not be loaded right now.'))
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadSeries();
   }, []);
 
   return (
@@ -49,6 +55,12 @@ export default function StudentTestSeriesPage() {
           <div className="text-center py-5">
             <div className="spinner-border" style={{ color: 'var(--brand-terracotta)', width: '2rem', height: '2rem' }} role="status"></div>
             <p style={{ color: 'var(--text-muted)', marginTop: '0.5rem', fontSize: '0.85rem' }}>Loading authentic test series...</p>
+          </div>
+        ) : loadError && seriesList.length === 0 ? (
+          <div className="editorial-card text-center p-5" style={{ maxWidth: '480px', margin: '2rem auto' }}>
+            <GraduationCap size={36} color="var(--brand-terracotta)" style={{ margin: '0 auto 1rem auto' }} />
+            <h3 style={{ fontSize: '1.1rem', fontWeight: 650, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>{loadError}</h3>
+            <button type="button" onClick={loadSeries} className="editorial-btn editorial-btn-primary" style={{ fontSize: '0.85rem', marginTop: '0.75rem' }}>Retry Loading Test Series</button>
           </div>
         ) : seriesList.length === 0 ? (
           <div className="editorial-card text-center p-5" style={{ maxWidth: '480px', margin: '2rem auto' }}>

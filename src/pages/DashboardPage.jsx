@@ -19,8 +19,11 @@ export default function DashboardPage() {
   const [courses, setCourses] = useState([]);
   const [testSeries, setTestSeries] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
-  useEffect(() => {
+  const loadDashboard = () => {
+    setLoading(true);
+    setLoadError(false);
     Promise.all([
       fetch('/api/course').then(r => r.json()).catch(() => ({ status: false })),
       fetch('/api/student/myTestSeries').then(r => r.json()).catch(() => ({ status: false }))
@@ -32,8 +35,15 @@ export default function DashboardPage() {
         if (tRes?.status && Array.isArray(tRes.data)) {
           setTestSeries(tRes.data);
         }
+        if (!cRes?.status && !tRes?.status) {
+          setLoadError(true);
+        }
       })
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadDashboard();
   }, []);
 
   const studentName = (user?.fullName || user?.full_name || user?.name || '').trim();
@@ -98,7 +108,7 @@ export default function DashboardPage() {
                           src={imgSrc}
                           alt={c.name}
                           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                          onError={(e) => { e.target.src = '/upload/1777645147681_28.png'; }}
+                          onError={(e) => { e.target.onerror = null; e.target.src = '/upload/1777645147681_28.png'; }}
                         />
                       </div>
 
@@ -182,7 +192,7 @@ export default function DashboardPage() {
                         src={tsImg}
                         alt={ts.name}
                         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                        onError={(e) => { e.target.src = '/upload/1777645990779_29.png'; }}
+                        onError={(e) => { e.target.onerror = null; e.target.src = '/upload/1777645990779_29.png'; }}
                       />
                     </div>
 

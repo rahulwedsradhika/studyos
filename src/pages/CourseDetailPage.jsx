@@ -70,7 +70,7 @@ export default function CourseDetailPage() {
 
   const imgSrc = course.img?.startsWith('http') 
     ? course.img 
-    : (course.img ? `/${course.img}` : '/assets/upload/Aiapget 1.png');
+    : (course.img ? `/${course.img}` : '/upload/1777645147681_28.png');
 
   return (
     <div className="course-detail-page bg-light py-5 min-vh-100">
@@ -144,7 +144,7 @@ export default function CourseDetailPage() {
                   alt={course.name} 
                   className="img-fluid rounded-4 shadow border"
                   style={{ maxHeight: '280px', width: '100%', objectFit: 'cover' }}
-                  onError={(e) => { e.target.onerror = null; e.target.src = '/assets/upload/Aiapget 1.png'; }}
+                  onError={(e) => { e.target.onerror = null; e.target.src = '/upload/1777645147681_28.png'; }}
                 />
                 <div className="mt-3 p-3 bg-light rounded-3 border">
                   <div className="d-flex align-items-baseline justify-content-center gap-2">

@@ -10,6 +10,20 @@ export default function CoursesPage() {
   const [courses, setCourses] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+
+  const loadCourses = () => {
+    setLoading(true);
+    setLoadError('');
+    Promise.all([
+      fetch('/api/category/active').then(r => r.json()).catch(() => ({ status: false })),
+      fetch('/api/course').then(r => r.json()).catch(() => ({ status: false }))
+    ]).then(([catRes, courseRes]) => {
+      if (catRes.status && Array.isArray(catRes.data)) setCategories(catRes.data);
+      if (courseRes.status && Array.isArray(courseRes.data)) setCourses(courseRes.data);
+      else setLoadError('Courses could not be loaded right now.');
+    }).finally(() => setLoading(false));
+  };
   const [searchParams, setSearchParams] = useSearchParams();
   const { id: categoryParamId } = useParams();
 
@@ -18,23 +32,7 @@ export default function CoursesPage() {
   const [localSearch, setLocalSearch] = useState(searchFilter);
 
   useEffect(() => {
-    let mounted = true;
-    Promise.all([
-      fetch('/api/category/active').then(r => r.json()).catch(() => ({ status: false })),
-      fetch('/api/course').then(r => r.json()).catch(() => ({ status: false }))
-    ]).then(([catRes, courseRes]) => {
-      if (!mounted) return;
-      if (catRes.status && Array.isArray(catRes.data)) {
-        setCategories(catRes.data);
-      }
-      if (courseRes.status && Array.isArray(courseRes.data)) {
-        setCourses(courseRes.data);
-      }
-    }).finally(() => {
-      if (mounted) setLoading(false);
-    });
-
-    return () => { mounted = false; };
+    loadCourses();
   }, []);
 
   useEffect(() => {
@@ -152,6 +150,12 @@ export default function CoursesPage() {
           <div className="text-center py-5">
             <div className="spinner-border" style={{ color: 'var(--brand-terracotta)', width: '2rem', height: '2rem' }} role="status"></div>
             <p style={{ color: 'var(--text-muted)', marginTop: '0.5rem', fontSize: '0.85rem' }}>Loading authentic courses...</p>
+          </div>
+        ) : loadError && courses.length === 0 ? (
+          <div className="editorial-card text-center p-5" style={{ maxWidth: '480px', margin: '2rem auto' }}>
+            <BookOpen size={36} color="var(--brand-terracotta)" style={{ margin: '0 auto 1rem auto' }} />
+            <h3 style={{ fontSize: '1.1rem', fontWeight: 650, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>{loadError}</h3>
+            <button type="button" onClick={loadCourses} className="editorial-btn editorial-btn-primary" style={{ fontSize: '0.85rem', marginTop: '0.75rem' }}>Retry Loading Courses</button>
           </div>
         ) : filteredCourses.length === 0 ? (
           <div className="editorial-card text-center p-5" style={{ maxWidth: '480px', margin: '2rem auto' }}>

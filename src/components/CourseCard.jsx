@@ -8,7 +8,7 @@ export default function CourseCard({ course }) {
 
   const imgSrc = course.img?.startsWith('http') 
     ? course.img 
-    : (course.img ? `/${course.img}` : '/assets/upload/Aiapget 1.png');
+    : (course.img ? `/${course.img}` : '/upload/1777645147681_28.png');
 
   return (
     <div className="ayur-card d-flex flex-column" style={{ minHeight: '440px', height: '100%' }}>
@@ -20,7 +20,7 @@ export default function CourseCard({ course }) {
           style={{ height: '190px', width: '100%', objectFit: 'cover' }}
           onError={(e) => {
             e.target.onerror = null;
-            e.target.src = '/assets/upload/Aiapget 1.png';
+            e.target.src = '/upload/1777645147681_28.png';
           }}
         />
         <div className="position-absolute top-0 start-0 m-3">

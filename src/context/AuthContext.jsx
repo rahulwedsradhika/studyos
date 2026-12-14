@@ -42,10 +42,25 @@ export function AuthProvider({ children }) {
     }
 
     try {
-      const res = await fetch('/api/student/me', {
-        signal: AbortSignal.timeout(15000),
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      let res = null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        res = await fetch('/api/student/me', {
+          signal: AbortSignal.timeout(15000),
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (![429, 502, 503, 504].includes(res.status) || attempt === 1) break;
+        await new Promise(r => setTimeout(r, 400));
+      }
+      if (res.status === 401 || res.status === 403) {
+        localStorage.removeItem('ayur_auth_token');
+        setUser(null);
+        setMembership(null);
+        setStudentState('anonymous');
+        return null;
+      }
+      if (!res.ok) {
+        return null;
+      }
       const data = await readApiResponse(res);
       if (data.status && data.student) {
         setUser(data.student);
@@ -54,7 +69,6 @@ export function AuthProvider({ children }) {
         localStorage.setItem('ayur_local_learner', JSON.stringify(data.student));
         return data;
       } else {
-        // Token invalid or expired
         localStorage.removeItem('ayur_auth_token');
         setUser(null);
         setMembership(null);

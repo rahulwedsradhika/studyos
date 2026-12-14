@@ -9,21 +9,23 @@ export async function studentFetch(input, options = {}) {
   const method = (options.method || (typeof input !== 'string' ? input.method : 'GET') || 'GET').toUpperCase();
   const canRetry = method === 'GET' && !options.signal;
 
-  for (let attempt = 0; attempt < (canRetry ? 2 : 1); attempt++) {
+  const maxAttempts = canRetry ? 3 : 1;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
     const controller = new AbortController();
-    const timer = options.signal ? null : setTimeout(() => controller.abort(), 15000);
+    const timer = options.signal ? null : setTimeout(() => controller.abort(), 20000);
     try {
       const response = await window.fetch(input, { ...options, headers, signal: options.signal || controller.signal });
       if (timer) clearTimeout(timer);
-      if (canRetry && attempt === 0 && [429, 502, 503, 504].includes(response.status)) {
-        await new Promise((r) => setTimeout(r, 350));
+      if (canRetry && attempt < maxAttempts - 1 && [429, 502, 503, 504].includes(response.status)) {
+        await new Promise((r) => setTimeout(r, attempt === 0 ? 350 : 800));
         continue;
       }
       return response;
     } catch (err) {
       if (timer) clearTimeout(timer);
-      if (canRetry && attempt === 0) {
-        await new Promise((r) => setTimeout(r, 350));
+      if (canRetry && attempt < maxAttempts - 1) {
+        await new Promise((r) => setTimeout(r, attempt === 0 ? 350 : 800));
         continue;
       }
       throw err;

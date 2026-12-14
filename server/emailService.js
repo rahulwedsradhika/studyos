@@ -159,13 +159,26 @@ export async function getSmtpConfig() {
 /**
  * Create or reuse configured Nodemailer Transporter
  */
+let cachedTransporter = null;
+let cachedTransporterKey = '';
+
 export async function createSmtpTransporter() {
   const config = await getSmtpConfig();
+  const key = `${config.host}|${config.port}|${config.secure}|${config.username}|${config.rawPassword}`;
+  if (cachedTransporter && cachedTransporterKey === key) {
+    return cachedTransporter;
+  }
+  if (cachedTransporter && typeof cachedTransporter.close === 'function') {
+    try { cachedTransporter.close(); } catch {}
+  }
 
-  return nodemailer.createTransport({
+  cachedTransporter = nodemailer.createTransport({
     host: config.host,
     port: config.port,
     secure: config.secure, // true for port 465 implicit TLS
+    pool: true,
+    maxConnections: 3,
+    maxMessages: 100,
     auth: {
       user: config.username,
       pass: config.rawPassword
@@ -174,10 +187,12 @@ export async function createSmtpTransporter() {
       rejectUnauthorized: true, // TLS validation strictly enforced
       minVersion: 'TLSv1.2'
     },
-    connectionTimeout: 10000, // 10s timeout
-    greetingTimeout: 10000,
-    socketTimeout: 15000
+    connectionTimeout: 8000,
+    greetingTimeout: 8000,
+    socketTimeout: 12000
   });
+  cachedTransporterKey = key;
+  return cachedTransporter;
 }
 
 /**

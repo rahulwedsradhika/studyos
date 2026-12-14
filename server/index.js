@@ -279,12 +279,23 @@ installMembershipOverview(app, db, getAuthenticatedStudent, hasAdminClassroomAcc
 // All curriculum, chapters, test series, and papers are served directly from our local/MySQL database.
 
 // --- API Endpoints ---
+const publicCatalogMemoryCache = new Map();
+function getServerCatalogCache(key) {
+  const entry = publicCatalogMemoryCache.get(key);
+  if (entry && Date.now() - entry.at < 60000) return entry.payload;
+  return null;
+}
+function setServerCatalogCache(key, payload) {
+  publicCatalogMemoryCache.set(key, { payload, at: Date.now() });
+}
 
 // Categories
 app.get('/api/category/active', async (req, res) => {
   try {
+    const cached = getServerCatalogCache('categories_active');
+    if (cached) return res.json(cached);
     const cats = await db.prepare('SELECT * FROM categories WHERE is_active = 1').all();
-    res.json({
+    const payload = {
       status: true,
       message: 'Active category list retrieved successfully',
       data: cats.map((c) => ({
@@ -295,7 +306,9 @@ app.get('/api/category/active', async (req, res) => {
         img: c.img,
         isActive: c.is_active
       }))
-    });
+    };
+    setServerCatalogCache('categories_active', payload);
+    res.json(payload);
   } catch (err) {
     res.status(500).json({ status: false, error: err.message });
   }
@@ -351,6 +364,8 @@ app.get('/api/course/active', async (req, res) => {
 
 app.get(['/api/course', '/api/student/myCourses', '/student/myCourses', '/api/student/myCourse'], async (req, res) => {
   try {
+    const cached = getServerCatalogCache('courses_active');
+    if (cached) return res.json(cached);
     // In authentic 2026 platform, Ayurdeeksha 3.0 and ProfMaster courses are at the top
     const courses = await db.prepare(`
       SELECT * FROM courses WHERE is_active=1 ORDER BY 
@@ -366,7 +381,7 @@ app.get(['/api/course', '/api/student/myCourses', '/student/myCourses', '/api/st
           ELSE 9
         END, id ASC
     `).all();
-    res.json({
+    const payload = {
       status: true,
       message: 'Course catalog retrieved from the application database.',
       data: courses.map((c) => ({
@@ -384,7 +399,9 @@ app.get(['/api/course', '/api/student/myCourses', '/student/myCourses', '/api/st
         studentCount: c.student_count,
         isActive: c.is_active
       }))
-    });
+    };
+    setServerCatalogCache('courses_active', payload);
+    res.json(payload);
   } catch (err) {
     res.status(500).json({ status: false, error: err.message });
   }

@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { resolveApiUrl } from '../services/apiBase';
 
 const AdminAuthContext = createContext(null);
 
@@ -27,7 +28,7 @@ export function AdminAuthProvider({ children }) {
   }, []);
 
   const request = useCallback(async (url, options = {}) => {
-    const response = await fetch(url, {
+    const response = await fetch(resolveApiUrl(url), {
       ...options,
       headers: {
         ...(options.body ? { 'Content-Type': 'application/json' } : {}),
@@ -43,7 +44,7 @@ export function AdminAuthProvider({ children }) {
   const fetchCurrentAdmin = useCallback(async (token = adminToken) => {
     if (!token) { setAdminUser(null); setLoading(false); return null; }
     try {
-      const response = await fetch('/api/admin/auth/me', { headers: { Authorization: `Bearer ${token}` } });
+      const response = await fetch(resolveApiUrl('/api/admin/auth/me'), { headers: { Authorization: `Bearer ${token}` } });
       const data = await response.json();
       if (!response.ok || !data.status || !data.admin) throw new Error('Admin session expired.');
       setAdminUser(data.admin);
@@ -62,7 +63,7 @@ export function AdminAuthProvider({ children }) {
 
   const authRequest = async (path, body) => {
     try {
-      const response = await fetch(`/api/admin/auth/${path}`, {
+      const response = await fetch(resolveApiUrl(`/api/admin/auth/${path}`), {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
       });
       const data = await response.json().catch(() => null);
@@ -87,7 +88,7 @@ export function AdminAuthProvider({ children }) {
 
   const adminLogout = async () => {
     try {
-      if (adminToken) await fetch('/api/admin/auth/logout', { method: 'POST', headers: { Authorization: `Bearer ${adminToken}` } });
+      if (adminToken) await fetch(resolveApiUrl('/api/admin/auth/logout'), { method: 'POST', headers: { Authorization: `Bearer ${adminToken}` } });
     } finally { clearSession(); }
   };
 

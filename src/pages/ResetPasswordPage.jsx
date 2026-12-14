@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { resolveApiUrl } from '../services/apiBase';
 import { Eye, EyeOff, CheckCircle2, AlertCircle, Lock, ArrowRight, ShieldCheck } from 'lucide-react';
 import '../styles/editorialHomepage.css';
 import '../styles/passwordRecovery.css';
@@ -61,7 +62,7 @@ export default function ResetPasswordPage() {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch('/api/auth/reset-password', {
+      const response = await fetch(resolveApiUrl('/api/auth/reset-password'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim(), code: token.trim(), newPassword: password })

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { resolveApiUrl } from '../services/apiBase';
 import { ArrowLeft, ArrowRight, Mail, CheckCircle2, Sun, Moon } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import '../styles/editorialHomepage.css';
@@ -23,7 +24,7 @@ export default function ForgotPasswordPage() {
     setError('');
 
     try {
-      const res = await fetch('/api/auth/forgot-password', {
+      const res = await fetch(resolveApiUrl('/api/auth/forgot-password'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email })

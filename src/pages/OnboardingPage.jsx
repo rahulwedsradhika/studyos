@@ -1,5 +1,6 @@
 import {useGoogleButtonWidth} from '../components/auth/useGoogleButtonWidth';
 import MembershipCheckout from '../components/MembershipCheckout';
+import { resolveApiUrl } from '../services/apiBase';
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { 
@@ -76,7 +77,7 @@ export default function OnboardingPage() {
   const [otpPurpose, setOtpPurpose] = useState('registration');
 
   useEffect(() => {
-    fetch('/api/public/auth/providers')
+    fetch(resolveApiUrl('/api/public/auth/providers'))
       .then(response => response.json())
       .then(data => {
         if (data?.status && data?.providers?.google) setGoogleConfig(data.providers.google);
@@ -176,7 +177,7 @@ export default function OnboardingPage() {
 
   // 1. Fetch official plans from backend and merge
   useEffect(() => {
-    fetch('/api/membership/plans')
+    fetch(resolveApiUrl('/api/membership/plans'))
       .then(r => r.json())
       .then(d => {
         if (d?.status && Array.isArray(d.data) && d.data.length > 0) {
@@ -353,7 +354,7 @@ export default function OnboardingPage() {
   useEffect(() => {
     if (step === 4 && selectedPlan && !pendingOrder && !hasActiveMembership) {
       const token = localStorage.getItem('ayur_auth_token');
-      fetch('/api/payment/checkout', {
+      fetch(resolveApiUrl('/api/payment/checkout'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -383,7 +384,7 @@ export default function OnboardingPage() {
     setCouponLoading(true);
     setCouponError('');
     try {
-      const res = await fetch('/api/coupons/validate', {
+      const res = await fetch(resolveApiUrl('/api/coupons/validate'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -397,7 +398,7 @@ export default function OnboardingPage() {
         setAppliedCoupon(data.coupon);
         // Refresh checkout order with discounted rate
         const token = localStorage.getItem('ayur_auth_token');
-        const cRes = await fetch('/api/payment/checkout', {
+        const cRes = await fetch(resolveApiUrl('/api/payment/checkout'), {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -445,7 +446,7 @@ export default function OnboardingPage() {
     try {
       const token = localStorage.getItem('ayur_auth_token');
       // 1. Create order on backend
-      const res = await fetch('/api/payment/razorpay/create-order', {
+      const res = await fetch(resolveApiUrl('/api/payment/razorpay/create-order'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -488,7 +489,7 @@ export default function OnboardingPage() {
         },
         handler: async function (response) {
           try {
-            const vRes = await fetch('/api/payment/razorpay/verify', {
+            const vRes = await fetch(resolveApiUrl('/api/payment/razorpay/verify'), {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',

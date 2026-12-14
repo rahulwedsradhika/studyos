@@ -88,11 +88,16 @@ export default function SubjectModulesPage() {
               No subjects found for this course
             </h3>
             <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1.25rem' }}>
-              Please check back soon or explore other available courses.
+              This program may be an exam-only test series, or subjects are being updated.
             </p>
-            <Link to="/courses" className="editorial-btn editorial-btn-secondary" style={{ fontSize: '0.85rem' }}>
-              Explore Other Courses
-            </Link>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <Link to="/test-series" className="editorial-btn editorial-btn-primary" style={{ fontSize: '0.85rem' }}>
+                Open Test Series
+              </Link>
+              <Link to="/courses" className="editorial-btn editorial-btn-secondary" style={{ fontSize: '0.85rem' }}>
+                Explore Other Courses
+              </Link>
+            </div>
           </div>
         ) : (
           <div className="row g-4">

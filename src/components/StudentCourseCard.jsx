@@ -27,7 +27,7 @@ export default function StudentCourseCard({ course }) {
           style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
           onError={(e) => {
             e.target.onerror = null;
-            e.target.src = '/upload/1777645147681_28.png';
+            e.target.style.display = 'none';
           }}
         />
         {course.categoryID?.name && (

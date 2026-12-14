@@ -276,18 +276,7 @@ installStudentAvatar(app, db, getAuthenticatedStudent);
 await installLiveClasses(app, db, requireAdminAuth, getAuthenticatedStudent);
 installNoteFiles(app, db, getAuthenticatedStudent, {root:storageDirectory('notes')});
 installMembershipOverview(app, db, getAuthenticatedStudent, hasAdminClassroomAccess, getGatewaySettings);
-const livePaper = createLivePaperHandlers({ sourceToken: process.env.PRATYAKSH_CONTENT_TOKEN });
-app.use((req, res, next) => {
-  if (process.env.PRATYAKSH_CONTENT_MODE === 'local') return next();
-  const route = req.path.replace(/^\/(?:api\/)?/, '');
-  const paper = matchPaperRoute(route);
-  if (req.method === 'GET' && paper) return livePaper.getPaper(req, res, paper);
-  if (req.method === 'POST' && isExamSubmissionRoute(route)) return livePaper.submit(req, res);
-  next();
-});
-// A production service credential is supplied only behind our membership check.
-// The public preview adapter does not receive it.
-app.use(createStudentLiveMiddleware({ sourceToken: process.env.PRATYAKSH_CONTENT_TOKEN }));
+// All curriculum, chapters, test series, and papers are served directly from our local/MySQL database.
 
 // --- API Endpoints ---
 
@@ -438,7 +427,20 @@ app.get([
 async (req, res) => {
   try {
     const { courseId } = req.params;
-    const subjects = await db.prepare('SELECT * FROM subjects WHERE course_id = ? AND is_active=1').all(courseId);
+    let subjects = await db.prepare('SELECT * FROM subjects WHERE course_id = ? AND is_active=1').all(courseId);
+    if (subjects.length === 0) {
+      const directModules = await db.prepare('SELECT * FROM modules WHERE course_id = ? ORDER BY id ASC').all(courseId);
+      if (directModules.length > 0) {
+        subjects = directModules.map((m) => ({
+          id: m.id,
+          name: m.name,
+          description: m.detail || '',
+          img: m.img || '',
+          is_active: 1,
+          _isDirectModule: true
+        }));
+      }
+    }
 
     const enriched = await asyncMap(subjects, async (s) => {
       // Calculate authentic chapter count
@@ -577,23 +579,8 @@ async (req, res, next) => {
       }
     }
 
-    let upstreamData = null;
-    if (process.env.PRATYAKSH_CONTENT_MODE !== 'local') {
-      try {
-        const upstreamRes = await fetch(`https://portal.pratyakshayurveda.in/api/chapter/${chapterId}`);
-        if (upstreamRes.ok) {
-          const json = await upstreamRes.json();
-          if (json.status && json.data) {
-            upstreamData = json.data;
-          }
-        }
-      } catch (e) {
-
-        // offline fallback
-      }}
-
-    let practiceTests = upstreamData?.practiceTestList || [];
-    if (process.env.PRATYAKSH_CONTENT_MODE === 'local' || !upstreamData) {
+    let practiceTests = [];
+    {
       const localTests = await db.prepare(`
         SELECT link.test_id, link.title, link.total_questions, paper.title AS paper_title,
           paper.total_questions AS paper_total_questions
@@ -631,11 +618,11 @@ async (req, res, next) => {
     const chapterInfo = {
       _id: chapterId,
       id: chapterId,
-      name: upstreamData?.name || localCh?.name || 'Chapter Details',
-      desc: upstreamData?.desc || localCh?.description || '',
-      description: upstreamData?.desc || localCh?.description || '',
-      faculty: upstreamData?.faculty || localCh?.faculty || 'Dr. Rahul Parihar',
-      img: upstreamData?.img || localCh?.img || 'upload/1778774858960_1719243095255_Cha. Su. 1.jpg',
+      name: localCh?.name || 'Chapter Details',
+      desc: localCh?.description || '',
+      description: localCh?.description || '',
+      faculty: localCh?.faculty || 'Dr. Rahul Parihar',
+      img: localCh?.img || 'upload/1778774858960_1719243095255_Cha. Su. 1.jpg',
       moduleId: subId || localCh?.module_id,
       subjectId: localCh?.subject_id,
       practiceTestList: practiceTests,
@@ -1041,68 +1028,7 @@ async (req, res) => {
   try {
     const { paperId } = req.params;
 
-    // Local preview mode serves the local paper/question catalog without probing the live provider.
-    if (process.env.PRATYAKSH_CONTENT_MODE !== 'local') {
-      try {
-        const upstreamRes = await fetch(`https://portal.pratyakshayurveda.in/api/test-paper/student/${paperId}`);
-        if (upstreamRes.ok) {
-          const json = await upstreamRes.json();
-          if (json.status && json.data && json.data.questionList) {
-            const optLetterMap = { 1: 'A', 2: 'B', 3: 'C', 4: 'D' };
-            const questions = json.data.questionList.map((q, idx) => {
-              const hindiQ = q.question?.hindi || '';
-              const engQ = q.question?.eng || '';
-              const correctLetter = optLetterMap[q.correctOpt] || (typeof q.correctOpt === 'string' ? q.correctOpt.toUpperCase() : 'A');
-              return {
-                _id: q._id,
-                index: idx + 1,
-                subject: q.subjectTag?.[0] || 'Ayurveda',
-                question: hindiQ || engQ,
-                questionEng: engQ,
-                options: [
-                { key: 'A', text: q.opt1?.hindi || q.opt1?.eng || '' },
-                { key: 'B', text: q.opt2?.hindi || q.opt2?.eng || '' },
-                { key: 'C', text: q.opt3?.hindi || q.opt3?.eng || '' },
-                { key: 'D', text: q.opt4?.hindi || q.opt4?.eng || '' }],
-
-                opt1: q.opt1,
-                opt2: q.opt2,
-                opt3: q.opt3,
-                opt4: q.opt4,
-                correctOption: correctLetter,
-                correctOptNum: q.correctOpt,
-                correctOpt: q.correctOpt,
-                explanation: q.solution?.data || '',
-                samhitaReference: q.solution?.data || '',
-                code: q.code || ''
-              };
-            });
-
-            return res.json({
-              status: true,
-              message: 'Test paper retrieved successfully [LIVE_PRODUCTION_API]',
-              data: {
-                paper: {
-                  _id: json.data._id,
-                  title: json.data.title,
-                  durationMinutes: json.data.durationMinutes || 40,
-                  perQMarks: json.data.perQMarks || 4,
-                  perQNegMarks: json.data.perQNegMarks || 1,
-                  totalQuestions: questions.length,
-                  totalMarks: questions.length * (json.data.perQMarks || 4),
-                  cutoff: json.data.cutoff || 120
-                },
-                questions
-              }
-            });
-          }
-        }
-      } catch (err) {
-
-        // Offline or authorization failure falls through to the local question bank.
-      }}
-
-    // 2. Query Local Database for this specific paper
+    // Query Local/MySQL Database for this specific paper
     const snapshot = readLocalPaperSnapshot(paperId);
     const storedPaper = await db.prepare('SELECT * FROM test_papers WHERE id = ?').get(paperId);
     const paper = storedPaper || (snapshot ? {

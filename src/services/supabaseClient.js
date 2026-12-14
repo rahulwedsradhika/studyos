@@ -54,13 +54,34 @@ class LocalSupabaseAuthProxy {
     }
   }
 
+  async _postJsonWithRetry(url, body) {
+    let lastErr = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(20000)
+        });
+        if ([502, 503, 504].includes(res.status) && attempt === 0) {
+          await new Promise(r => setTimeout(r, 500));
+          continue;
+        }
+        return await readApiResponse(res);
+      } catch (err) {
+        lastErr = err;
+        if (attempt === 0) {
+          await new Promise(r => setTimeout(r, 500));
+          continue;
+        }
+      }
+    }
+    throw lastErr || new Error('Unable to reach the server right now. Please try again.');
+  }
+
   async signInWithPassword({ email, password, authProvider = 'email' }) {
-    const res = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password, authProvider })
-    });
-    const data = await readApiResponse(res);
+    const data = await this._postJsonWithRetry('/api/auth/login', { email, password, authProvider });
     if (!data.status) {
       return { data: null, error: new Error(data.message || 'Login failed') };
     }
@@ -71,12 +92,7 @@ class LocalSupabaseAuthProxy {
   }
 
   async signInWithOtp({ email, options = {} }) {
-    const res = await fetch('/api/auth/otp/send', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, purpose: options.data?.purpose || 'registration' })
-    });
-    const data = await readApiResponse(res);
+    const data = await this._postJsonWithRetry('/api/auth/otp/send', { email, purpose: options.data?.purpose || 'registration' });
     if (!data.status) {
       const error = new Error(data.message || data.error || 'Failed to dispatch code');
       error.code = data.code;
@@ -86,20 +102,15 @@ class LocalSupabaseAuthProxy {
   }
 
   async verifyOtp({ email, token: code, type = 'email', options = {} }) {
-    const res = await fetch('/api/auth/otp/verify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        email,
-        code,
-        purpose: type === 'recovery' ? 'password_reset' : (options.data?.purpose || 'registration'),
-        fullName: options.data?.full_name,
-        phone: options.data?.phone,
-        examGoal: options.data?.exam_goal,
-        planId: options.data?.plan_id
-      })
+    const data = await this._postJsonWithRetry('/api/auth/otp/verify', {
+      email,
+      code,
+      purpose: type === 'recovery' ? 'password_reset' : (options.data?.purpose || 'registration'),
+      fullName: options.data?.full_name,
+      phone: options.data?.phone,
+      examGoal: options.data?.exam_goal,
+      planId: options.data?.plan_id
     });
-    const data = await readApiResponse(res);
     if (!data.status) {
       return { data: null, error: new Error(data.message || 'Invalid verification code') };
     }

@@ -108,7 +108,7 @@ export default function DashboardPage() {
                           src={imgSrc}
                           alt={c.name}
                           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                          onError={(e) => { e.target.onerror = null; e.target.src = '/upload/1777645147681_28.png'; }}
+                          onError={(e) => { e.target.onerror = null; e.target.style.display = 'none'; }}
                         />
                       </div>
 

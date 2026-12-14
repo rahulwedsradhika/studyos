@@ -11,7 +11,7 @@ const VALID_MODES = new Set(['live-first', 'live-only', 'local']);
 const ID = '[A-Za-z0-9_-]{1,100}';
 
 function config() {
-  const requested = process.env.PRATYAKSH_CONTENT_MODE || (process.env.NODE_ENV === 'production' ? 'live-only' : 'live-first');
+  const requested = process.env.PRATYAKSH_CONTENT_MODE || (process.env.DB_CONNECTION === 'mysql' ? 'local' : (process.env.NODE_ENV === 'production' ? 'live-only' : 'live-first'));
   const mode = VALID_MODES.has(requested) ? requested : 'live-first';
   const base = process.env.PRATYAKSH_CONTENT_API_BASE || DEFAULT_API_BASE;
   const parsed = new URL(base);

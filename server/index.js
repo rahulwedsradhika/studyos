@@ -2,6 +2,9 @@ import {storeStudentSession,activeSessionStudent} from './studentLifecycle.js';
 import {setStaticCacheHeaders} from './staticCache.js';
 import { asyncMap } from "./asyncCollections.js";import { membershipQuote, reserveCoupon } from './membershipPricing.js';
 import 'dotenv/config';
+if (!process.env.PRATYAKSH_CONTENT_MODE && process.env.DB_CONNECTION === 'mysql') {
+  process.env.PRATYAKSH_CONTENT_MODE = 'local';
+}
 import { installStudentActivity } from './studentActivity.js';
 import { installStudentTasks } from './studentTasks.js';
 import { installStudentAvatar } from './studentAvatar.js';

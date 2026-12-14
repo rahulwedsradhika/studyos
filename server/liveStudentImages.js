@@ -67,7 +67,7 @@ async function fetchUpstreamAsset(fetchImpl, filename) {
 }
 
 export function createLiveUploadMiddleware({ fetchImpl = globalThis.fetch } = {}) {
-  const mode = process.env.PRATYAKSH_CONTENT_MODE || (process.env.NODE_ENV === 'production' ? 'live-only' : 'live-first');
+  const mode = process.env.PRATYAKSH_IMAGE_MODE || (process.env.NODE_ENV === 'production' ? 'live-only' : 'live-first');
   return async function liveUpload(req, res, next) {
     if (req.method !== 'GET' || mode === 'local') return next();
     // Only publicly accessible content with simple path segments. Never proxy arbitrary hosts.

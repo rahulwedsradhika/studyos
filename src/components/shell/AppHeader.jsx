@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, X } from 'lucide-react';
+import { Search, X, Sparkles } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import GlobalSearch from './GlobalSearch';
 import ThemeSwitcher from './ThemeSwitcher';
 import StudentProfileMenu from './StudentProfileMenu';
 
 export default function AppHeader() {
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const { user } = useAuth();
 
   return (
     <header className="app-shell-header">
@@ -56,6 +58,29 @@ export default function AppHeader() {
         >
           {mobileSearchOpen ? <X size={16} /> : <Search size={16} />}
         </button>
+
+        {user?.ayurscholarEnabled && (
+          <Link
+            to="/ayurscholar"
+            className="editorial-btn editorial-btn-primary"
+            style={{
+              height: '34px',
+              padding: '0 0.75rem',
+              borderRadius: '999px',
+              fontSize: '0.78rem',
+              fontWeight: 600,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.35rem',
+              textDecoration: 'none',
+              whiteSpace: 'nowrap'
+            }}
+            title="Switch to AyuScholar"
+          >
+            <Sparkles size={14} />
+            <span>AyuScholar</span>
+          </Link>
+        )}
 
         <ThemeSwitcher />
         <StudentProfileMenu />

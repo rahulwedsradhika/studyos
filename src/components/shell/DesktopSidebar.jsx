@@ -12,10 +12,8 @@ import {
   Settings, 
   PanelLeftClose, 
   PanelLeftOpen,
-  CreditCard,
-  Sparkles
+  CreditCard
 } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
 
 const groups = [
   {
@@ -68,20 +66,10 @@ function Item({ item, pathname }) {
 
 export default function DesktopSidebar({ collapsed, onToggleCollapse }) {
   const { pathname } = useLocation();
-  const { user } = useAuth();
-  const resolvedGroups = groups.map(group => {
-    if (group.label === 'LEARNING' && user?.ayurscholarEnabled) {
-      return {
-        ...group,
-        items: [...group.items, { name: 'AyuScholar', to: '/ayurscholar', icon: Sparkles }]
-      };
-    }
-    return group;
-  });
   return (
     <aside className="app-shell-sidebar" aria-label="Student sidebar">
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', paddingBottom: '0.5rem' }}>
-        {resolvedGroups.map(group => (
+        {groups.map(group => (
           <section key={group.label} className="sidebar-nav-section">
             <h2 className="sidebar-heading">{group.label}</h2>
             <nav aria-label={group.label === 'LEARNING' ? 'Learning' : 'Study tools'}>

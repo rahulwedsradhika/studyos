@@ -48,6 +48,9 @@ export function SI(colRef, ...constraints) {
 }
 
 function getApiBase() {
+  if (typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app')) {
+    return 'https://api.ayurvedasidhi.com/pratyaksh/api/ayurscholar';
+  }
   return (window.__AYU_CONFIG__ && window.__AYU_CONFIG__.apiBaseUrl) || '/api/ayurscholar';
 }
 
@@ -59,8 +62,8 @@ function getAuthToken() {
   }
 }
 
-function authHeaders() {
-  const headers = { 'Content-Type': 'application/json' };
+function authHeaders(withJson = true) {
+  const headers = withJson ? { 'Content-Type': 'application/json' } : {};
   const token = getAuthToken();
   if (token) headers.Authorization = `Bearer ${token}`;
   return headers;
@@ -84,12 +87,75 @@ function rewriteMediaUrls(val) {
   return val;
 }
 
+let bootstrapPromise = null;
+let bootstrapCollections = null;
+
+function ensureBootstrap() {
+  if (bootstrapCollections) return Promise.resolve(bootstrapCollections);
+  if (!bootstrapPromise) {
+    bootstrapPromise = fetch(`${getApiBase()}/bootstrap`, { headers: authHeaders(false) })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`Bootstrap failed (${res.status})`);
+        const json = await res.json();
+        bootstrapCollections = json.collections || {};
+        return bootstrapCollections;
+      })
+      .catch((err) => {
+        bootstrapPromise = null;
+        throw err;
+      });
+  }
+  return bootstrapPromise;
+}
+
+function matchWhereLocal(doc, w) {
+  const val = doc[w.field];
+  switch (w.op) {
+    case '==': return val === w.value;
+    case '!=': return val !== w.value;
+    case 'in': return Array.isArray(w.value) && w.value.includes(val);
+    case 'not-in': return Array.isArray(w.value) && !w.value.includes(val);
+    case 'array-contains': return Array.isArray(val) && val.includes(w.value);
+    case '>': return val > w.value;
+    case '>=': return val >= w.value;
+    case '<': return val < w.value;
+    case '<=': return val <= w.value;
+    default: return true;
+  }
+}
+
 export async function DI(queryOrCol) {
+  const colPath = String(queryOrCol.path || '');
+  if (!colPath.includes('/')) {
+    const cols = await ensureBootstrap();
+    if (Object.prototype.hasOwnProperty.call(cols, colPath)) {
+      let rows = [...(cols[colPath] || [])];
+      for (const w of (queryOrCol.wheres || [])) {
+        if ((w.field === 'userId' || w.field === 'UserId' || w.field === 'user_id') && w.op === '==') continue;
+        rows = rows.filter((doc) => matchWhereLocal(doc, w));
+      }
+      const orders = queryOrCol.orders || [];
+      for (let i = orders.length - 1; i >= 0; i--) {
+        const o = orders[i];
+        rows.sort((a, b) => {
+          const av = a[o.field] ?? '';
+          const bv = b[o.field] ?? '';
+          const cmp = av < bv ? -1 : av > bv ? 1 : 0;
+          return o.dir === 'desc' ? -cmp : cmp;
+        });
+      }
+      const docs = rows.map(d => {
+        const mapped = rewriteMediaUrls(d);
+        return { id: mapped.id, data: () => mapped };
+      });
+      return { docs, empty: docs.length === 0, size: docs.length };
+    }
+  }
   const res = await fetch(`${getApiBase()}/local-fs/query`, {
     method: 'POST',
     headers: authHeaders(),
     body: JSON.stringify({
-      path: queryOrCol.path,
+      path: colPath,
       wheres: queryOrCol.wheres || [],
       orders: queryOrCol.orders || []
     })
@@ -107,6 +173,15 @@ export async function DI(queryOrCol) {
 }
 
 export async function kI(docRef) {
+  const parts = String(docRef.path || '').split('/').filter(Boolean);
+  if (parts.length === 2) {
+    const cols = await ensureBootstrap();
+    if (Object.prototype.hasOwnProperty.call(cols, parts[0])) {
+      const found = (cols[parts[0]] || []).find(r => r.id === parts[1]);
+      const mapped = found ? rewriteMediaUrls(found) : null;
+      return { id: parts[1], exists: () => !!found, data: () => mapped };
+    }
+  }
   const res = await fetch(`${getApiBase()}/local-fs/doc`, {
     method: 'POST',
     headers: authHeaders(),

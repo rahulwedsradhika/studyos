@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Lock, ArrowLeft } from 'lucide-react';
+import { Lock, ArrowLeft, ArrowLeftRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import StudentAppShell from '../components/shell/StudentAppShell';
 
@@ -9,9 +9,9 @@ export default function AyurscholarPage() {
 
   if (loading) {
     return (
-      <StudentAppShell>
-        <div className="container py-5 text-center text-muted">Loading AyuScholar...</div>
-      </StudentAppShell>
+      <div className="d-flex align-items-center justify-content-center" style={{ minHeight: '100dvh', background: '#f8fafc' }}>
+        <div className="text-muted">Loading AyuScholar...</div>
+      </div>
     );
   }
 
@@ -29,7 +29,7 @@ export default function AyurscholarPage() {
             </p>
             <Link to="/app" className="btn btn-primary d-inline-flex align-items-center gap-2 mx-auto">
               <ArrowLeft size={16} />
-              <span>Back to Dashboard</span>
+              <span>Back to Pratyaksh</span>
             </Link>
           </div>
         </div>
@@ -38,15 +38,46 @@ export default function AyurscholarPage() {
   }
 
   return (
-    <StudentAppShell>
-      <div style={{ width: '100%', height: 'calc(100dvh - 64px)', minHeight: 540, background: '#fff' }}>
-        <iframe
-          src="/ayurscholar/home"
-          title="AyuScholar"
-          style={{ width: '100%', height: '100%', border: 'none', display: 'block' }}
-          allow="fullscreen; autoplay"
-        />
+    <div style={{ position: 'fixed', inset: 0, display: 'flex', flexDirection: 'column', background: '#fff', zIndex: 1050 }}>
+      <div
+        style={{
+          height: 44,
+          flexShrink: 0,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '0 14px',
+          background: '#0f172a',
+          color: '#fff',
+          fontSize: '0.82rem'
+        }}
+      >
+        <span style={{ fontWeight: 600, letterSpacing: '0.01em' }}>AyuScholar</span>
+        <Link
+          to="/app"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            padding: '4px 12px',
+            borderRadius: 999,
+            background: '#2563eb',
+            color: '#fff',
+            fontWeight: 600,
+            fontSize: '0.76rem',
+            textDecoration: 'none'
+          }}
+        >
+          <ArrowLeftRight size={13} />
+          <span>Switch to Pratyaksh</span>
+        </Link>
       </div>
-    </StudentAppShell>
+      <iframe
+        src="/ayurscholar/home"
+        title="AyuScholar"
+        style={{ flex: 1, width: '100%', height: '100%', border: 'none', display: 'block' }}
+        allow="fullscreen; autoplay"
+      />
+    </div>
   );
 }

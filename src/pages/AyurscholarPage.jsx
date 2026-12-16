@@ -11,6 +11,26 @@ export default function AyurscholarPage() {
   const handleBack = () => {
     try {
       const win = iframeRef.current?.contentWindow;
+      const doc = win?.document;
+      if (doc) {
+        // 1. Dismiss topmost open Ionic modal (e.g. video player / query / notes modal)
+        const modals = Array.from(doc.querySelectorAll('ion-modal'));
+        const openModal = modals.reverse().find((m) => m.classList.contains('show-modal') || getComputedStyle(m).display !== 'none');
+        if (openModal && typeof openModal.dismiss === 'function') {
+          openModal.dismiss();
+          return;
+        }
+        // 2. Click the topmost visible Ionic back button in the active page
+        const backBtns = Array.from(doc.querySelectorAll('ion-back-button, button[aria-label="back"], .back-btn, ion-header img[src*="ic_back"]'));
+        const visibleBack = backBtns.reverse().find((el) => {
+          const rect = el.getBoundingClientRect();
+          return rect.width > 0 && rect.height > 0;
+        });
+        if (visibleBack) {
+          (visibleBack.closest('button, ion-back-button, ion-button') || visibleBack).click();
+          return;
+        }
+      }
       if (win && win.history && win.history.length > 1) {
         win.history.back();
         return;

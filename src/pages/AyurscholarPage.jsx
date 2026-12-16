@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Lock, ArrowLeft, ArrowLeftRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -6,6 +6,24 @@ import StudentAppShell from '../components/shell/StudentAppShell';
 
 export default function AyurscholarPage() {
   const { user, loading } = useAuth();
+  const iframeRef = useRef(null);
+
+  const handleBack = () => {
+    try {
+      const win = iframeRef.current?.contentWindow;
+      if (win && win.history && win.history.length > 1) {
+        win.history.back();
+        return;
+      }
+      if (iframeRef.current) {
+        iframeRef.current.src = '/ayurscholar/home';
+      }
+    } catch {
+      if (iframeRef.current) {
+        iframeRef.current.src = '/ayurscholar/home';
+      }
+    }
+  };
 
   if (loading) {
     return (
@@ -52,7 +70,30 @@ export default function AyurscholarPage() {
           fontSize: '0.82rem'
         }}
       >
-        <span style={{ fontWeight: 600, letterSpacing: '0.01em' }}>AyuScholar</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <button
+            type="button"
+            onClick={handleBack}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '4px',
+              padding: '4px 10px',
+              borderRadius: 999,
+              border: '1px solid rgba(255,255,255,0.22)',
+              background: 'rgba(255,255,255,0.1)',
+              color: '#fff',
+              fontWeight: 600,
+              fontSize: '0.76rem',
+              cursor: 'pointer'
+            }}
+            title="Go back to previous AyuScholar screen"
+          >
+            <ArrowLeft size={13} />
+            <span>Back</span>
+          </button>
+          <span style={{ fontWeight: 600, letterSpacing: '0.01em' }}>AyuScholar</span>
+        </div>
         <Link
           to="/app"
           style={{
@@ -73,6 +114,7 @@ export default function AyurscholarPage() {
         </Link>
       </div>
       <iframe
+        ref={iframeRef}
         src="/ayurscholar/home"
         title="AyuScholar"
         style={{ flex: 1, width: '100%', height: '100%', border: 'none', display: 'block' }}

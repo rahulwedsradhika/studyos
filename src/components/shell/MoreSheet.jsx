@@ -12,7 +12,8 @@ import {
   UserRound, 
   ChevronRight,
   CreditCard,
-  LogOut
+  LogOut,
+  Sparkles
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
@@ -46,7 +47,7 @@ function SheetLink({ item, onClose }) {
 
 export default function MoreSheet({ isOpen, onClose }) {
   const { resolvedTheme, toggleTheme } = useTheme();
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
   const { showToast } = useApp();
   const navigate = useNavigate();
   const closeRef = useRef(null);
@@ -109,6 +110,9 @@ export default function MoreSheet({ isOpen, onClose }) {
 
         <div className="more-sheet-group-label">Study tools</div>
         <nav aria-label="Study tools">
+          {user?.ayurscholarEnabled && (
+            <SheetLink item={{ to: '/ayurscholar', icon: Sparkles, title: 'AyuScholar', description: 'AIAPGET courses, QBank, tests & study notes' }} onClose={onClose} />
+          )}
           {studyLinks.map(item => <SheetLink key={item.to} item={item} onClose={onClose}/>)}
         </nav>
 

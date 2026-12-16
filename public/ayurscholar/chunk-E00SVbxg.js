@@ -1,0 +1,1 @@
+import{Er as m,X as Js,mn as Z5}from"./chunk-D96TFXpE.js";var p=(()=>{class i{constructor(t){this.sanitizer=t}transform(t){return this.sanitizer.bypassSecurityTrustResourceUrl(t)}static{this.ɵfac=function(n){return new(n||i)(m(Z5,16))}}static{this.ɵpipe=Js({name:`getSanitizerUrlPipe`,type:i,pure:!0})}}return i})();export{p as t};

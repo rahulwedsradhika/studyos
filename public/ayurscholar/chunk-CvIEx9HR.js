@@ -1,0 +1,1 @@
+import{o as y}from"./chunk-DrNmHO2d.js";import{mn as C}from"./main-LAIAP3N4.js";var n=class extends C{enable(){return y(this,null,function*(){throw this.unimplemented(`Not implemented on web.`)})}disable(){return y(this,null,function*(){throw this.unimplemented(`Not implemented on web.`)})}};export{n as PrivacyScreenWeb};

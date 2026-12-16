@@ -38,6 +38,7 @@ const DemoAccessPage = lazy(() => import('./pages/DemoAccessPage'));
 
 // Student Educational Pages
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const AyurscholarPage = lazy(() => import('./pages/AyurscholarPage'));
 const CoursesPage = lazy(() => import('./pages/CoursesPage'));
 const CourseDetailPage = lazy(() => import('./pages/CourseDetailPage'));
 const CourseCategoryPage = lazy(() => import('./pages/CourseCategoryPage'));
@@ -144,6 +145,7 @@ export default function App() {
                 <Route path="/bookmarks" element={<ProtectedRoute><BookmarksPage /></ProtectedRoute>} />
                 <Route path="/tasks" element={<ProtectedRoute><StudentTasksPage /></ProtectedRoute>} />
                 <Route path="/learn-live" element={<ProtectedRoute><LearnLivePage /></ProtectedRoute>} />
+                <Route path="/ayurscholar" element={<ProtectedRoute><AyurscholarPage /></ProtectedRoute>} />
 
                 {/* Account & Membership (Accessible even when membership needs renewal) */}
                 <Route path="/membership" element={<ProtectedRoute allowExpired={true}><StudentMembershipPage /></ProtectedRoute>} />

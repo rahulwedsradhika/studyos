@@ -14,7 +14,7 @@ import { installNoteFiles } from './noteFiles.js';
 import { ensureDemoLinksTable, verifyDemoSessionToken, installDemoLinks } from './demoLinks.js';
 import express from 'express';
 import { databaseScope } from './databaseRuntime.js';
-import { storageDirectory } from './persistentStorage.js';
+import { storageDirectory, storageRoot } from './persistentStorage.js';
 import {protectPrivateDocuments} from './publicAssetAccess.js';
 import {consumeOneTimeCode} from './oneTimeCodes.js';
 import {paperQuestions} from './paperQuestions.js';
@@ -46,6 +46,7 @@ import {
 './razorpayService.js';
 import { sendEmail, isValidEmail, renderEmailTemplate } from './emailService.js';
 import { findActiveMembership, assertMembershipEligible, ACTIVE_MEMBERSHIP_MESSAGE } from './membershipEligibility.js';
+import { createAyurscholarRouter } from './ayurscholarRoutes.js';
 import { activeAdminForEmail, hasAdminClassroomAccess, adminFromSession, ensureAdminLearner } from './adminClassroom.js';
 
 const app = express();
@@ -2798,6 +2799,7 @@ app.get('/api/student/me', async (req, res) => {
         avatarUrl: student.avatar_url || (await db.prepare("SELECT avatar_url FROM user_auth_identities WHERE student_id = ? AND provider = 'google' ORDER BY last_login_at DESC LIMIT 1").get(student.id))?.avatar_url || '',
         role: student.role,
         classroomAccess: await hasAdminClassroomAccess(student),
+        ayurscholarEnabled: Boolean(student.ayurscholar_enabled),
         createdAt: student.created_at
       },
       membership: activeMembership ? {
@@ -3289,6 +3291,13 @@ app.post('/api/auth/logout', async (req, res) => {
   res.json({ status: true, message: 'Signed out successfully.' });
 });
 
+// 13. AyuScholar Gated Content & Media API
+app.use('/api/ayurscholar', createAyurscholarRouter({
+  db,
+  getAuthenticatedStudent,
+  persistentStorageDir: process.env.PRATYAKSH_PERSISTENT_STORAGE_DIR || process.env.PERSISTENT_STORAGE_DIR || storageRoot || ''
+}));
+
 
 // SPA Fallback: send index.html for any frontend route
 app.use(apiErrorHandler);
@@ -3308,15 +3317,19 @@ app.use((req, res) => {
   }
 });
 
-const LISTEN_HOST = process.env.HOST || (IS_PRODUCTION ? '0.0.0.0' : '127.0.0.1');
-const httpServer = app.listen(PORT, LISTEN_HOST, () => {
-  console.log(`Pratyaksh Ayurveda API running on http://${LISTEN_HOST}:${PORT}`);
-});
-httpServer.on('error', (error) => {
-  console.error('Unable to start the API server:', error.message);
-  process.exitCode = 1;
-});
-for(const signal of ['SIGTERM','SIGINT'])process.once(signal,()=>{
-  const timeout=setTimeout(()=>process.exit(1),10000);timeout.unref();
-  httpServer.close(async()=>{const {closeMysqlPool}=await import('./db_mysql.js');await closeMysqlPool();if(db.engine!=='mysql')db.close();clearTimeout(timeout);process.exit(0);});
-});
+if (process.env.PRATYAKSH_MOUNTED !== 'true') {
+  const LISTEN_HOST = process.env.HOST || (IS_PRODUCTION ? '0.0.0.0' : '127.0.0.1');
+  const httpServer = app.listen(PORT, LISTEN_HOST, () => {
+    console.log(`Pratyaksh Ayurveda API running on http://${LISTEN_HOST}:${PORT}`);
+  });
+  httpServer.on('error', (error) => {
+    console.error('Unable to start the API server:', error.message);
+    process.exitCode = 1;
+  });
+  for(const signal of ['SIGTERM','SIGINT'])process.once(signal,()=>{
+    const timeout=setTimeout(()=>process.exit(1),10000);timeout.unref();
+    httpServer.close(async()=>{const {closeMysqlPool}=await import('./db_mysql.js');await closeMysqlPool();if(db.engine!=='mysql')db.close();clearTimeout(timeout);process.exit(0);});
+  });
+}
+
+export { app };

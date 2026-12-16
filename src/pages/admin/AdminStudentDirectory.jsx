@@ -170,6 +170,33 @@ export default function AdminStudentDirectory() {
     finally {setAccountBusy(false);}
   };
 
+  const [ayurscholarBusyId, setAyurscholarBusyId] = useState(null);
+  const handleToggleAyurscholar = async (student) => {
+    if (ayurscholarBusyId) return;
+    const nextEnabled = !student.ayurscholar_enabled;
+    setAyurscholarBusyId(student.id);
+    try {
+      const res = await fetch(`/api/admin/students/${encodeURIComponent(student.id)}/ayurscholar`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ enabled: nextEnabled })
+      });
+      const json = await res.json();
+      if (!res.ok || !json.status) {
+        setError(json.error || json.message || 'Failed to update AyuScholar access');
+        return;
+      }
+      setStudents(prev => prev.map(row => row.id === student.id ? { ...row, ayurscholar_enabled: nextEnabled } : row));
+    } catch (err) {
+      setError('Error updating AyuScholar access: ' + err.message);
+    } finally {
+      setAyurscholarBusyId(null);
+    }
+  };
+
   // Toggle selection
   const toggleSelectAll = (e) => {
     if (e.target.checked) {
@@ -446,6 +473,7 @@ export default function AdminStudentDirectory() {
                     <th>Active Membership Plan</th>
                     <th>Expiry Date</th>
                     <th>Enrolment Category</th>
+                    <th>AyuScholar</th>
                     <th>Account Standing</th>
                     <th style={{ textAlign: 'right' }}>Actions</th>
                   </tr>
@@ -518,6 +546,23 @@ export default function AdminStudentDirectory() {
                           <span className="admin-badge admin-badge-secondary" style={{ textTransform: 'capitalize' }}>
                             {s.enrollment_type || 'Self-Registered'}
                           </span>
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            disabled={ayurscholarBusyId === s.id}
+                            onClick={() => handleToggleAyurscholar(s)}
+                            className={`admin-badge ${s.ayurscholar_enabled ? 'admin-badge-success' : 'admin-badge-secondary'}`}
+                            style={{
+                              cursor: ayurscholarBusyId === s.id ? 'wait' : 'pointer',
+                              border: '1px solid currentColor',
+                              padding: '0.25rem 0.6rem',
+                              fontWeight: 600
+                            }}
+                            title={s.ayurscholar_enabled ? 'Click to disable AyuScholar for this student' : 'Click to enable AyuScholar for this student'}
+                          >
+                            {ayurscholarBusyId === s.id ? 'Saving...' : s.ayurscholar_enabled ? 'ON' : 'OFF'}
+                          </button>
                         </td>
                         <td>
                           {s.status === 'suspended' ? (

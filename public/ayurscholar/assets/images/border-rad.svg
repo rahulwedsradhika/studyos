@@ -1,0 +1,18 @@
+<svg width="428" height="577" viewBox="0 0 428 577" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#filter0_b_6_2)">
+<path d="M0 40C0 17.9086 17.9086 0 40 0H388C410.091 0 428 17.9086 428 40V577H0V40Z" fill="white" fill-opacity="0.7"/>
+<path d="M0.75 40C0.75 18.3228 18.3228 0.75 40 0.75H388C409.677 0.75 427.25 18.3228 427.25 40V576.25H0.75V40Z" stroke="url(#paint0_radial_6_2)" stroke-width="1.5"/>
+</g>
+<defs>
+<filter id="filter0_b_6_2" x="-41" y="-41" width="510" height="659" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feGaussianBlur in="BackgroundImageFix" stdDeviation="20.5"/>
+<feComposite in2="SourceAlpha" operator="in" result="effect1_backgroundBlur_6_2"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_backgroundBlur_6_2" result="shape"/>
+</filter>
+<radialGradient id="paint0_radial_6_2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(23 -54.5) rotate(68.6556) scale(575.593 197.434)">
+<stop stop-color="#3980FF"/>
+<stop offset="1" stop-color="white" stop-opacity="0"/>
+</radialGradient>
+</defs>
+</svg>

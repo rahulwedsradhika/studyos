@@ -460,6 +460,31 @@ adminRouter.put('/students/:id', requireAdminAuth, async (req, res) => {
   }
 });
 
+// PUT /api/admin/students/:id/ayurscholar
+adminRouter.put('/students/:id/ayurscholar', requireAdminAuth, async (req, res) => {
+  try {
+    const enabled = Boolean(req.body?.enabled);
+    const now = new Date().toISOString();
+    const existing = await db.prepare('SELECT id, email, full_name FROM students WHERE id = ?').get(req.params.id);
+    if (!existing) {
+      return res.status(404).json({ status: false, error: 'Student not found' });
+    }
+    await db.prepare('UPDATE students SET ayurscholar_enabled = ?, updated_at = ? WHERE id = ?')
+      .run(enabled ? 1 : 0, now, req.params.id);
+    await recordAuditLog(req.admin.id, req.admin.full_name, 'STUDENT_AYURSCHOLAR_TOGGLED', 'students', req.params.id, {
+      email: existing.email,
+      ayurscholar_enabled: enabled
+    });
+    res.json({
+      status: true,
+      ayurscholar_enabled: enabled,
+      message: `AyuScholar access ${enabled ? 'enabled' : 'disabled'} for ${existing.full_name || existing.email}.`
+    });
+  } catch (err) {
+    res.status(500).json({ status: false, error: err.message });
+  }
+});
+
 // POST /api/admin/students/manual-enroll
 adminRouter.post('/students/manual-enroll', requireAdminAuth, requirePricingAdmin, async (req, res) => {
   try {

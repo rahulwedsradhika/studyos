@@ -1,0 +1,1 @@
+var O;(function(E){E.COURES=`COURES`,E.HOME_PAGE=`HOME_PAGE`,E.QUESTION_BANKS=`QUESTION_BANKS`})(O||(O={}));export{O as t};

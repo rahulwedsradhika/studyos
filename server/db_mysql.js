@@ -17,15 +17,15 @@ let pool = null;
 export function getMysqlPool() {
   if (pool) return pool;
 
-  const host = process.env.DB_HOST || '127.0.0.1';
-  const port = parseInt(process.env.DB_PORT || '3306', 10);
-  const database = process.env.DB_DATABASE || process.env.DB_NAME || 'pratyaksh_ayurveda';
-  const user = process.env.DB_USERNAME || process.env.DB_USER || 'root';
-  const password = process.env.DB_PASSWORD || '';
+  const host = process.env.PRATYAKSH_DB_HOST || process.env.DB_HOST || '127.0.0.1';
+  const port = parseInt(process.env.PRATYAKSH_DB_PORT || process.env.DB_PORT || '3306', 10);
+  const database = process.env.PRATYAKSH_DB_NAME || process.env.DB_DATABASE || process.env.DB_NAME || 'pratyaksh_ayurveda';
+  const user = process.env.PRATYAKSH_DB_USER || process.env.DB_USERNAME || process.env.DB_USER || 'root';
+  const password = process.env.PRATYAKSH_DB_PASSWORD || process.env.DB_PASSWORD || '';
   const charset = process.env.DB_CHARSET || 'utf8mb4';
   const connectionLimit = parseInt(process.env.DB_CONNECTION_LIMIT || '10', 10);
 
-  if (process.env.DB_CONNECTION === 'mysql' && (!process.env.DB_HOST || !(process.env.DB_DATABASE || process.env.DB_NAME) || !(process.env.DB_USERNAME || process.env.DB_USER))) {
+  if (process.env.DB_CONNECTION === 'mysql' && (!host || !database || !user)) {
     throw new Error('Explicit DB_HOST, DB_NAME and DB_USER are required for MySQL.');
   }
 

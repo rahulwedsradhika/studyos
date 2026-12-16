@@ -2,6 +2,7 @@ export function studentSummary(row) {
   return {
     id:row.id,name:row.full_name || '',full_name:row.full_name || '',email:row.email,phone:row.phone || '',
     is_verified:Boolean(row.email_verified),email_verified:Boolean(row.email_verified),
+    ayurscholar_enabled:Boolean(row.ayurscholar_enabled),
     status:row.is_suspended ? 'suspended':'active',is_suspended:Boolean(row.is_suspended),
     academic_status:row.academic_status,bams_year:row.bams_year,exam_goal:row.exam_goal,
     enrollment_type:row.enrollment_type || 'self_enrolled',onboarding_state:row.onboarding_state,

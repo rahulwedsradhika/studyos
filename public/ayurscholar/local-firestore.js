@@ -92,26 +92,63 @@ function rewriteMediaUrls(val) {
   return val;
 }
 
+let authVerifiedPromise = null;
+function getStudentMeUrl() {
+  if (typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app')) {
+    return 'https://api.ayurvedasidhi.com/pratyaksh/api/student/me';
+  }
+  return '/api/student/me';
+}
+
+function ensureAuthorized() {
+  if (!authVerifiedPromise) {
+    const token = getAuthToken();
+    if (!token) {
+      return Promise.reject(new Error('Unauthorized'));
+    }
+    authVerifiedPromise = fetch(getStudentMeUrl(), { headers: { Authorization: `Bearer ${token}` } })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`Auth failed (${res.status})`);
+        const json = await res.json();
+        if (!json?.status || !json?.student?.ayurscholarEnabled) {
+          throw new Error('AyuScholar access is not enabled for your account.');
+        }
+        return true;
+      })
+      .catch((err) => {
+        authVerifiedPromise = null;
+        throw err;
+      });
+  }
+  return authVerifiedPromise;
+}
+
 let bootstrapPromise = null;
 let bootstrapCollections = null;
+const lazyCollectionCache = new Map();
+const lazyCollectionPromises = new Map();
 
 function ensureBootstrap() {
   if (bootstrapCollections) return Promise.resolve(bootstrapCollections);
   try {
-    const cached = sessionStorage.getItem('ayurscholar_bootstrap_v3');
+    const cached = sessionStorage.getItem('ayurscholar_bootstrap_v4');
     if (cached) {
       bootstrapCollections = JSON.parse(cached);
-      return Promise.resolve(bootstrapCollections);
+      return ensureAuthorized().then(() => bootstrapCollections);
     }
   } catch {}
   if (!bootstrapPromise) {
-    bootstrapPromise = fetch(`${getApiBase()}/bootstrap`, { headers: authHeaders(false) })
-      .then(async (res) => {
-        if (!res.ok) throw new Error(`Bootstrap failed (${res.status})`);
-        const json = await res.json();
-        bootstrapCollections = json.collections || {};
+    bootstrapPromise = Promise.all([
+      ensureAuthorized(),
+      fetch('/ayurscholar/data/bootstrap.json').then(r => {
+        if (!r.ok) throw new Error(`Bootstrap CDN error (${r.status})`);
+        return r.json();
+      })
+    ])
+      .then(([, cols]) => {
+        bootstrapCollections = cols || {};
         try {
-          sessionStorage.setItem('ayurscholar_bootstrap_v3', JSON.stringify(bootstrapCollections));
+          sessionStorage.setItem('ayurscholar_bootstrap_v4', JSON.stringify(bootstrapCollections));
         } catch {}
         return bootstrapCollections;
       })
@@ -121,6 +158,30 @@ function ensureBootstrap() {
       });
   }
   return bootstrapPromise;
+}
+
+function ensureLazyCollection(name) {
+  if (lazyCollectionCache.has(name)) return Promise.resolve(lazyCollectionCache.get(name));
+  if (!lazyCollectionPromises.has(name)) {
+    const p = Promise.all([
+      ensureAuthorized(),
+      fetch(`/ayurscholar/data/${name}.json`).then(r => {
+        if (!r.ok) throw new Error(`${name} CDN error (${r.status})`);
+        return r.json();
+      })
+    ])
+      .then(([, rows]) => {
+        const list = Array.isArray(rows) ? rows : [];
+        lazyCollectionCache.set(name, list);
+        return list;
+      })
+      .catch((err) => {
+        lazyCollectionPromises.delete(name);
+        throw err;
+      });
+    lazyCollectionPromises.set(name, p);
+  }
+  return lazyCollectionPromises.get(name);
 }
 
 function matchWhereLocal(doc, w) {
@@ -163,35 +224,37 @@ function runQueuedFetch(url, options) {
 export async function DI(queryOrCol) {
   const colPath = String(queryOrCol.path || '');
   const parts = colPath.split('/').filter(Boolean);
-  if (parts.length === 1 || (parts.length === 3 && parts[0] === 'questionBankSeries' && parts[2] === 'tests')) {
+  let rows = null;
+  if (parts.length === 1 && (colPath === 'videos' || colPath === 'testset')) {
+    rows = [...(await ensureLazyCollection(colPath))];
+  } else if (parts.length === 1 || (parts.length === 3 && parts[0] === 'questionBankSeries' && parts[2] === 'tests')) {
     const cols = await ensureBootstrap();
-    let rows = null;
     if (parts.length === 1 && Object.prototype.hasOwnProperty.call(cols, colPath)) {
       rows = [...(cols[colPath] || [])];
     } else if (parts.length === 3 && cols.__qbankTests) {
       rows = [...(cols.__qbankTests[parts[1]] || [])];
     }
-    if (rows !== null) {
-      for (const w of (queryOrCol.wheres || [])) {
-        if ((w.field === 'userId' || w.field === 'UserId' || w.field === 'user_id') && w.op === '==') continue;
-        rows = rows.filter((doc) => matchWhereLocal(doc, w));
-      }
-      const orders = queryOrCol.orders || [];
-      for (let i = orders.length - 1; i >= 0; i--) {
-        const o = orders[i];
-        rows.sort((a, b) => {
-          const av = a[o.field] ?? '';
-          const bv = b[o.field] ?? '';
-          const cmp = av < bv ? -1 : av > bv ? 1 : 0;
-          return o.dir === 'desc' ? -cmp : cmp;
-        });
-      }
-      const docs = rows.map(d => {
-        const mapped = rewriteMediaUrls(d);
-        return { id: mapped.id, data: () => mapped };
-      });
-      return { docs, empty: docs.length === 0, size: docs.length };
+  }
+  if (rows !== null) {
+    for (const w of (queryOrCol.wheres || [])) {
+      if ((w.field === 'userId' || w.field === 'UserId' || w.field === 'user_id') && w.op === '==') continue;
+      rows = rows.filter((doc) => matchWhereLocal(doc, w));
     }
+    const orders = queryOrCol.orders || [];
+    for (let i = orders.length - 1; i >= 0; i--) {
+      const o = orders[i];
+      rows.sort((a, b) => {
+        const av = a[o.field] ?? '';
+        const bv = b[o.field] ?? '';
+        const cmp = av < bv ? -1 : av > bv ? 1 : 0;
+        return o.dir === 'desc' ? -cmp : cmp;
+      });
+    }
+    const docs = rows.map(d => {
+      const mapped = rewriteMediaUrls(d);
+      return { id: mapped.id, data: () => mapped };
+    });
+    return { docs, empty: docs.length === 0, size: docs.length };
   }
   const cacheKey = JSON.stringify({ path: colPath, wheres: queryOrCol.wheres || [], orders: queryOrCol.orders || [] });
   const isCatalogRead = colPath === 'videos' || colPath === 'testset' || colPath === 'customNotification' || colPath.includes('/');
@@ -220,6 +283,12 @@ export async function DI(queryOrCol) {
 export async function kI(docRef) {
   const parts = String(docRef.path || '').split('/').filter(Boolean);
   if (parts.length === 2) {
+    if (parts[0] === 'videos' || parts[0] === 'testset') {
+      const list = await ensureLazyCollection(parts[0]);
+      const found = list.find(r => r.id === parts[1]);
+      const mapped = found ? rewriteMediaUrls(found) : null;
+      return { id: parts[1], exists: () => !!found, data: () => mapped };
+    }
     const cols = await ensureBootstrap();
     if (Object.prototype.hasOwnProperty.call(cols, parts[0])) {
       const found = (cols[parts[0]] || []).find(r => r.id === parts[1]);

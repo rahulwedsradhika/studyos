@@ -98,7 +98,7 @@ let bootstrapCollections = null;
 function ensureBootstrap() {
   if (bootstrapCollections) return Promise.resolve(bootstrapCollections);
   try {
-    const cached = sessionStorage.getItem('ayurscholar_bootstrap_v2');
+    const cached = sessionStorage.getItem('ayurscholar_bootstrap_v3');
     if (cached) {
       bootstrapCollections = JSON.parse(cached);
       return Promise.resolve(bootstrapCollections);
@@ -111,7 +111,7 @@ function ensureBootstrap() {
         const json = await res.json();
         bootstrapCollections = json.collections || {};
         try {
-          sessionStorage.setItem('ayurscholar_bootstrap_v2', JSON.stringify(bootstrapCollections));
+          sessionStorage.setItem('ayurscholar_bootstrap_v3', JSON.stringify(bootstrapCollections));
         } catch {}
         return bootstrapCollections;
       })
@@ -143,10 +143,16 @@ const queryCache = new Map();
 
 export async function DI(queryOrCol) {
   const colPath = String(queryOrCol.path || '');
-  if (!colPath.includes('/')) {
+  const parts = colPath.split('/').filter(Boolean);
+  if (parts.length === 1 || (parts.length === 3 && parts[0] === 'questionBankSeries' && parts[2] === 'tests')) {
     const cols = await ensureBootstrap();
-    if (Object.prototype.hasOwnProperty.call(cols, colPath)) {
-      let rows = [...(cols[colPath] || [])];
+    let rows = null;
+    if (parts.length === 1 && Object.prototype.hasOwnProperty.call(cols, colPath)) {
+      rows = [...(cols[colPath] || [])];
+    } else if (parts.length === 3 && cols.__qbankTests) {
+      rows = [...(cols.__qbankTests[parts[1]] || [])];
+    }
+    if (rows !== null) {
       for (const w of (queryOrCol.wheres || [])) {
         if ((w.field === 'userId' || w.field === 'UserId' || w.field === 'user_id') && w.op === '==') continue;
         rows = rows.filter((doc) => matchWhereLocal(doc, w));

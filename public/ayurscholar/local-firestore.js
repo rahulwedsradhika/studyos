@@ -80,9 +80,14 @@ function rewriteMediaUrls(val) {
   }
   if (Array.isArray(val)) return val.map(rewriteMediaUrls);
   if (val && typeof val === 'object') {
+    let changed = false;
     const out = {};
-    for (const [k, v] of Object.entries(val)) out[k] = rewriteMediaUrls(v);
-    return out;
+    for (const [k, v] of Object.entries(val)) {
+      const next = rewriteMediaUrls(v);
+      if (next !== v) changed = true;
+      out[k] = next;
+    }
+    return changed ? out : val;
   }
   return val;
 }
@@ -92,12 +97,22 @@ let bootstrapCollections = null;
 
 function ensureBootstrap() {
   if (bootstrapCollections) return Promise.resolve(bootstrapCollections);
+  try {
+    const cached = sessionStorage.getItem('ayurscholar_bootstrap_v2');
+    if (cached) {
+      bootstrapCollections = JSON.parse(cached);
+      return Promise.resolve(bootstrapCollections);
+    }
+  } catch {}
   if (!bootstrapPromise) {
     bootstrapPromise = fetch(`${getApiBase()}/bootstrap`, { headers: authHeaders(false) })
       .then(async (res) => {
         if (!res.ok) throw new Error(`Bootstrap failed (${res.status})`);
         const json = await res.json();
         bootstrapCollections = json.collections || {};
+        try {
+          sessionStorage.setItem('ayurscholar_bootstrap_v2', JSON.stringify(bootstrapCollections));
+        } catch {}
         return bootstrapCollections;
       })
       .catch((err) => {
@@ -123,6 +138,8 @@ function matchWhereLocal(doc, w) {
     default: return true;
   }
 }
+
+const queryCache = new Map();
 
 export async function DI(queryOrCol) {
   const colPath = String(queryOrCol.path || '');
@@ -151,14 +168,16 @@ export async function DI(queryOrCol) {
       return { docs, empty: docs.length === 0, size: docs.length };
     }
   }
+  const cacheKey = JSON.stringify({ path: colPath, wheres: queryOrCol.wheres || [], orders: queryOrCol.orders || [] });
+  const isCatalogRead = colPath === 'videos' || colPath === 'testset' || colPath === 'customNotification' || colPath.includes('/');
+  if (isCatalogRead && queryCache.has(cacheKey)) {
+    const cachedDocs = queryCache.get(cacheKey);
+    return { docs: cachedDocs, empty: cachedDocs.length === 0, size: cachedDocs.length };
+  }
   const res = await fetch(`${getApiBase()}/local-fs/query`, {
     method: 'POST',
     headers: authHeaders(),
-    body: JSON.stringify({
-      path: colPath,
-      wheres: queryOrCol.wheres || [],
-      orders: queryOrCol.orders || []
-    })
+    body: cacheKey
   });
   if (!res.ok) throw new Error(`AyuScholar API error (${res.status})`);
   const json = await res.json();
@@ -169,6 +188,7 @@ export async function DI(queryOrCol) {
       data: () => mapped
     };
   });
+  if (isCatalogRead) queryCache.set(cacheKey, docs);
   return { docs, empty: docs.length === 0, size: docs.length };
 }
 

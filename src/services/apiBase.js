@@ -1,10 +1,11 @@
-const DIRECT_API_ORIGIN = 'https://study-api.ayurvedasidhi.com';
+const DIRECT_API_ORIGIN = 'https://api.ayurvedasidhi.com';
+const DIRECT_API_PREFIX = '/pratyaksh';
 const DIRECT_UPLOAD_ORIGIN = 'https://portal.pratyakshayurveda.in';
 
 export function isTrustedFirstPartyApiUrl(url) {
   return (
-    url.pathname.startsWith('/api/') &&
-    (url.origin === window.location.origin || url.origin === DIRECT_API_ORIGIN)
+    (url.origin === window.location.origin && url.pathname.startsWith('/api/')) ||
+    (url.origin === DIRECT_API_ORIGIN && url.pathname.startsWith(`${DIRECT_API_PREFIX}/api/`))
   );
 }
 
@@ -16,7 +17,7 @@ export function resolveApiUrl(input) {
   if (!host.endsWith('.vercel.app')) return input;
 
   // Connect directly to the Hostinger backend without any proxy in between.
-  return `${DIRECT_API_ORIGIN}${input}`;
+  return `${DIRECT_API_ORIGIN}${DIRECT_API_PREFIX}${input}`;
 }
 
 export function resolveAssetUrl(src, fallback = '') {

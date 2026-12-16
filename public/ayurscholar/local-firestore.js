@@ -140,6 +140,25 @@ function matchWhereLocal(doc, w) {
 }
 
 const queryCache = new Map();
+const MAX_CONCURRENT_QUERIES = 4;
+let activeQueries = 0;
+const queryQueue = [];
+
+function runQueuedFetch(url, options) {
+  return new Promise((resolve, reject) => {
+    const exec = () => {
+      activeQueries++;
+      fetch(url, options)
+        .then(resolve, reject)
+        .finally(() => {
+          activeQueries--;
+          if (queryQueue.length > 0) queryQueue.shift()();
+        });
+    };
+    if (activeQueries < MAX_CONCURRENT_QUERIES) exec();
+    else queryQueue.push(exec);
+  });
+}
 
 export async function DI(queryOrCol) {
   const colPath = String(queryOrCol.path || '');
@@ -180,7 +199,7 @@ export async function DI(queryOrCol) {
     const cachedDocs = queryCache.get(cacheKey);
     return { docs: cachedDocs, empty: cachedDocs.length === 0, size: cachedDocs.length };
   }
-  const res = await fetch(`${getApiBase()}/local-fs/query`, {
+  const res = await runQueuedFetch(`${getApiBase()}/local-fs/query`, {
     method: 'POST',
     headers: authHeaders(),
     body: cacheKey

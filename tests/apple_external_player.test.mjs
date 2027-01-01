@@ -7,7 +7,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 
 // Render the actual component with isolated navigator fixtures; no browser,
 // credentials, external requests, or authenticated routes are involved.
-const compiled=await build({entryPoints:['src/components/VideoPlayer.jsx'],bundle:true,platform:'node',format:'cjs',write:false,external:['react','react-dom','lucide-react']});
+const compiled=await build({entryPoints:['src/components/VideoPlayer.jsx'],bundle:true,platform:'node',format:'cjs',write:false,external:['react','react-dom','lucide-react','./NoteReader']});
 const require=createRequire(import.meta.url);
 function render(navigator,props={}) {
   const module={exports:{}};
@@ -25,7 +25,7 @@ test('iPhone and iPad open the correct lecture through a same-tab native no-refe
     assert.ok(!html.includes('target="_blank"'));
     assert.ok(html.includes(`href="${url}"`));
     assert.ok(html.match(/<a[^>]+rel="noopener noreferrer"[^>]+referrerPolicy="no-referrer"/));
-    assert.ok(html.includes('View'));assert.ok(html.includes('Download'));
+    assert.ok(html.includes('View'));assert.ok(!html.includes('Download'));
   }
 });
 
@@ -49,6 +49,6 @@ test('Android and desktop retain inline playback with no referrer',()=>{
     assert.ok(html.match(/<iframe[^>]+referrerPolicy="no-referrer"/));
     assert.ok(html.includes('src="https://iframe.mediadelivery.net/embed/330113/6a9fae50-0ff8-46e1-a13e-53df04f8349e?autoplay=false&amp;playsinline=true"'));
     assert.ok(!html.includes('Play lecture in browser'));
-    assert.ok(html.includes('View'));assert.ok(html.includes('Download'));
+    assert.ok(html.includes('View'));assert.ok(!html.includes('Download'));
   }
 });

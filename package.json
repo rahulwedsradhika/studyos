@@ -30,6 +30,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
+    "@vitejs/plugin-react": "4.7.0",
     "cors": "^2.8.6",
     "dompurify": "^3.4.18",
     "dotenv": "^18.0.10",
@@ -38,12 +39,12 @@
     "lucide-react": "^1.72.0",
     "mysql2": "^3.24.6",
     "nodemailer": "^10.6.0",
+    "pdfjs-dist": "^6.5.438",
     "puppeteer-core": "^25.17.0",
     "razorpay": "^2.9.8",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.5",
-    "vite": "6.4.6",
-    "@vitejs/plugin-react": "4.7.0"
+    "vite": "6.4.6"
   }
 }

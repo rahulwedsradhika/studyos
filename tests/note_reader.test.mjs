@@ -3,12 +3,29 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 
 const read = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
+const reader = read('src/components/NoteReader.jsx'), view = read('src/services/pageView.js'), styles = read('src/styles/noteReader.css');
 
 test('notes are view only: no download, no new tab, no file link', () => {
-  const code = read('src/components/NoteActions.jsx') + read('src/components/NoteReader.jsx') + read('src/services/pdfEngine.js');
+  const code = read('src/components/NoteActions.jsx') + reader + view + read('src/services/pdfEngine.js');
   for (const gone of ['download=1', 'createObjectURL', 'window.open', '.download', '<iframe', '<embed']) assert.ok(!code.includes(gone), gone);
   assert.match(code, /onContextMenu=\{stop\}/);
-  assert.match(read('src/styles/noteReader.css'), /@media print\{html\.nr-open body\{display:none/);
+  assert.match(styles, /@media print\{html\.nr-open body\{display:none/);
+});
+
+test('the reader has no floating bar and no gaps; the top bar holds only Close and Full screen', () => {
+  assert.ok(!reader.includes('<nav') && !reader.includes('nr-bar') && !styles.includes('nr-bar'));
+  const top = reader.slice(reader.indexOf('<header'), reader.indexOf('</header>'));
+  assert.equal(top.match(/<button/g).length, 2);
+  assert.match(top, /Full screen/);
+  assert.match(styles, /\.nr\.is-full \.nr-top\{[^}]*visibility:hidden/);
+  assert.doesNotMatch(styles.match(/\.nr-pages\{[^}]*\}/)[0], /gap|padding/);
+});
+
+test('pages are drawn in the background from one request', () => {
+  const engine = read('src/services/pdfEngine.js');
+  assert.match(engine, /rendererSrc = rendererUrl/);
+  assert.match(engine, /getDocument\(\{ data,/);
+  assert.ok(!view.includes('canvasContext')); // passing it would move the drawing back to the main thread
 });
 
 test('only pictures pass through /upload, never PDFs however the link is written; the reader files exist', () => {

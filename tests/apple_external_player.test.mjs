@@ -7,7 +7,7 @@ import {renderToStaticMarkup} from 'react-dom/server';
 
 // Render the actual component with isolated navigator fixtures; no browser,
 // credentials, external requests, or authenticated routes are involved.
-const compiled=await build({entryPoints:['src/components/VideoPlayer.jsx'],bundle:true,platform:'node',format:'cjs',write:false,external:['react','react-dom','lucide-react','./NoteReader']});
+const compiled=await build({entryPoints:['src/components/VideoPlayer.jsx'],bundle:true,platform:'node',format:'cjs',write:false,external:['react','react-dom','lucide-react','./NoteReader','../services/pdfEngine']});
 const require=createRequire(import.meta.url);
 function render(navigator,props={}) {
   const module={exports:{}};

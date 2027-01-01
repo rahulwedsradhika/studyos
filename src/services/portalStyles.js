@@ -30,7 +30,7 @@ export function createPortalStyleLoader(doc) {
     if(!needed)return Promise.resolve();
     if(!pending)pending=Promise.all(portalStyles.map(href=>new Promise(resolve=>{
       const link=doc.createElement('link');link.rel='stylesheet';link.href=href;
-      const timeout=setTimeout(resolve,4000);
+      const timeout=setTimeout(resolve,2500);
       const finish=()=>{clearTimeout(timeout);resolve();};
       link.onload=finish;link.onerror=finish;
       // Icons and fonts from other websites may arrive later; the page never waits for them.

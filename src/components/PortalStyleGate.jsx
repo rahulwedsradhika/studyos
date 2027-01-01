@@ -17,7 +17,7 @@ export default function PortalStyleGate({children}) {
   },[pathname,needed]);
   const waiting=needed&&!ready;
   return <>
-    {waiting&&<PageLoader label="Opening your classroom"/>}
+    {waiting&&<PageLoader label={pathname.startsWith('/admin')?'Opening your page':'Opening your classroom'}/>}
     <div style={{display:waiting?'none':'contents'}}>{children}</div>
   </>;
 }

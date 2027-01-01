@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Clock, ExternalLink, Maximize, RotateCw, UserRound } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Clock, UserRound } from 'lucide-react';
 import NoteActions from './NoteActions';
 import LandscapeFrame from './LandscapeFrame';
 import React, { useEffect, useRef, useState } from 'react';
@@ -11,7 +11,7 @@ import {
   getAppleLectureLaunchUrl,
   getCompatibleBunnyEmbedUrl,
 } from '../utils/appleVideoCompatibility';
-import { readBunnyPlayerEvent, canOpenVideoInBrowser } from '../utils/embeddedVideoHealth';
+import { readBunnyPlayerEvent } from '../utils/embeddedVideoHealth';
 
 /**
  * Apple touch devices open a no-referrer browser link; other devices stay embedded.
@@ -35,11 +35,11 @@ export default function VideoPlayer({
   hasPrev = false,
   nextTitle = '',
   prevTitle = '',
-  position = ''
+  position = '',
+  back = null
 }) {
   const [reloadCount, setReloadCount] = useState(0);
   const iframeRef = useRef(null);
-  const frameRef = useRef(null);
   const playbackRef = useRef(onPlayback);
   playbackRef.current = onPlayback;
   const lastActivityRef = useRef(0);
@@ -56,7 +56,6 @@ export default function VideoPlayer({
     : '';
   const directPlayerUrl = getAppleLectureLaunchUrl({secureEmbedUrl, src,
     directPlayUrl, bunnyId: normalized.bunnyId || bunnyId, libraryId: BUNNY_STREAM_LIBRARY_ID});
-  const canOpenBrowser = canOpenVideoInBrowser(directPlayerUrl);
   const externalPlaybackUrl = typeof navigator !== 'undefined' && isAppleTouchDevice(navigator) && normalized.type === 'embed'
     ? directPlayerUrl : '';
 
@@ -147,7 +146,7 @@ export default function VideoPlayer({
   return (
     <div className="w-100">
       <div className="lp-stage">
-      <LandscapeFrame ref={frameRef} style={{ minHeight: externalPlaybackUrl ? 210 : 0 }}>
+      <LandscapeFrame style={{ minHeight: externalPlaybackUrl ? 210 : 0 }}>
         {externalPlaybackUrl ? (
           <div className="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center p-3 text-center" style={{color:'#f5f3ef',gap:12}}>
             <a href={externalPlaybackUrl} target="_self" rel="noopener noreferrer" referrerPolicy="no-referrer"
@@ -199,29 +198,14 @@ export default function VideoPlayer({
       </LandscapeFrame>
       </div>
 
-      {!externalPlaybackUrl && (normalized.type === 'embed' || normalized.type === 'native') && (
-        <div className="lp-tools">
-          {(playerStatus === 'failed' || playerStatus === 'timeout') && normalized.type === 'embed' && (
-            <p className="lp-status" role="status">
-              {playerStatus === 'failed' ? 'The video reported a playback problem. Reload it to try again.'
-                : 'The video is taking long to load. Check your internet, then reload it.'}
-            </p>
-          )}
-          <button type="button" className="lp-tool is-main" onClick={() => frameRef.current?.enter()}>
-            <Maximize size={17} aria-hidden="true" />Full screen
-          </button>
-          <button type="button" className="lp-tool" aria-label={'Reload embedded video: ' + title} title="Reload video" onClick={reloadPlayer}>
-            <RotateCw size={17} aria-hidden="true" /><span>Reload video</span>
-          </button>
-          {canOpenBrowser && (
-            <a className="lp-tool" href={directPlayerUrl} title="Open Video in Browser"
-              target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"
-              aria-label={'Open lecture in browser: ' + title}>
-              <ExternalLink size={17} aria-hidden="true" /><span>Open Video in Browser</span>
-            </a>
-          )}
-        </div>
+      {/* Bunny's own player has full screen and the other controls; only a failed video needs something from us. */}
+      {!externalPlaybackUrl && normalized.type === 'embed' && (playerStatus === 'failed' || playerStatus === 'timeout') && (
+        <p className="lp-status" role="status">
+          {playerStatus === 'failed' ? 'The video did not play.' : 'The video is taking long to load. Check your internet.'}{' '}
+          <button type="button" onClick={reloadPlayer}>Try again</button>
+        </p>
       )}
+      {back && <div className="lp-back">{back}</div>}
 
       <section className="plx-card" aria-label="About this lecture">
         {position && <p className="cc-eyebrow">{position}</p>}

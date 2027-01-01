@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Bookmark, BookOpenText, ChevronRight, GraduationCap, Play, Radio, Sparkles } from 'lucide-react';
 import { studentFetch } from '../services/studentFetch';
 import { readSaved, writeSaved } from '../services/savedData';
+import { withDeviceHistory } from '../services/lectureHistory';
 import { Banner, Empty, PictureCard, Row, SectionHead } from './study/StudyKit';
 import '../styles/skeleton.css';
 
@@ -11,8 +12,10 @@ const SHOWN = 4;
 const lectureLink = item => `/lesson/${encodeURIComponent(item.chapter_id)}?lecture=${encodeURIComponent(item.lecture_id)}`;
 const dateLabel = value => new Date(value).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
 
+const withDevice = data => data && { ...data, lectures: withDeviceHistory(data.lectures) };
+
 export function useStudentActivity() {
-  const [activity, setActivity] = useState(() => readSaved('activity')); // last known history at once, then the fresh one
+  const [activity, setActivity] = useState(() => withDevice(readSaved('activity'))); // last known history at once, then the fresh one
   const [error, setError] = useState(false);
   useEffect(() => {
     let active = true;
@@ -20,7 +23,7 @@ export function useStudentActivity() {
       studentFetch('/api/student/activity', { cache: 'no-store' }).then(async response => {
         const body = await response.json();
         if (!response.ok || !body.status) throw new Error('Activity unavailable');
-        if (active) { setActivity(body.data); setError(false); }
+        if (active) { setActivity(withDevice(body.data)); setError(false); }
         writeSaved('activity', body.data);
       }).catch(() => { if (active) setError(true); });
     }

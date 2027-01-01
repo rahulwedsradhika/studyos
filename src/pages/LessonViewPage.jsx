@@ -29,7 +29,6 @@ export default function LessonViewPage() {
   const [activeLessonIndex, setActiveLessonIndex] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
-  const [historyError, setHistoryError] = useState('');
 
 
   useEffect(() => {
@@ -92,11 +91,7 @@ export default function LessonViewPage() {
   const activeLectureId = activeLesson?._id;
   useEffect(() => {
     if (loading || !activeLectureId) return;
-    let active = true;
-    setHistoryError('');
-    saveLectureHistory({ chapterId, lectureId: activeLectureId })
-      .catch(error => { if (active) setHistoryError(error.message); });
-    return () => { active = false; };
+    saveLectureHistory({ chapterId, lectureId: activeLectureId, title: activeLesson.title, chapterTitle: chapter?.name });
   }, [loading, chapterId, activeLectureId]);
   // Start at the video whenever another lecture is chosen.
   useEffect(() => { if (activeLectureId) window.scrollTo({ top: 0, behavior: 'instant' }); }, [activeLectureId]);
@@ -121,9 +116,7 @@ export default function LessonViewPage() {
   return (
     <StudentAppShell>
       <PageContainer>
-        {historyError && <p role="status" className="study-alert">{historyError}</p>}
-        {activeLesson ? <BackLink onClick={() => setActiveLessonIndex(null)}>{chapter?.name || 'All lectures'}</BackLink>
-          : <BackLink to={chaptersLink}>{subjectId ? 'Chapters' : 'Courses'}</BackLink>}
+        {!activeLesson && <BackLink to={chaptersLink}>{subjectId ? 'Chapters' : 'Courses'}</BackLink>}
 
         {loading ? (
           <LessonSkeleton />
@@ -142,11 +135,8 @@ export default function LessonViewPage() {
                 title={activeLesson.title}
                 faculty={chapter?.faculty || ""}
                 lessonId={activeLesson._id}
-                onPlayback={positionSeconds => {
-                  saveLectureHistory({ chapterId, lectureId: activeLesson._id, positionSeconds })
-                    .then(() => setHistoryError(''))
-                    .catch(error => setHistoryError(error.message));
-                }}
+                onPlayback={positionSeconds => saveLectureHistory({ chapterId, lectureId: activeLesson._id, positionSeconds, title: activeLesson.title, chapterTitle: chapter?.name })}
+                back={<BackLink onClick={() => setActiveLessonIndex(null)}>{chapter?.name || 'All lectures'}</BackLink>}
                 durationStr={activeLesson.duration}
                 position={`Lecture ${activeLessonIndex + 1} of ${lessons.length}`}
                 hasNext={activeLessonIndex < lessons.length - 1}

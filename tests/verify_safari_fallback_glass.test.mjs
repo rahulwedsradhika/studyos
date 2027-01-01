@@ -28,14 +28,9 @@ test('Bunny player messages must originate from the exact iframe and provider', 
   assert.equal(readBunnyPlayerEvent(frameEvent('{not-json'), frame, origin), null);
 });
 
-test('reload and browser action are visible independently of error state and Safari', () => {
+test('a failed video can be tried again, on every browser', () => {
   const player = readFileSync(new URL('../src/components/VideoPlayer.jsx', import.meta.url), 'utf8');
-  assert.ok(player.includes("const canOpenBrowser = canOpenVideoInBrowser(directPlayerUrl)"));
-  assert.ok(player.includes('getTrustedStandaloneBunnyUrl'));
   assert.ok(player.includes('onClick={reloadPlayer}'));
-  assert.ok(player.includes('{canOpenBrowser && ('));
-  assert.ok(player.includes('Open Video in Browser'));
-  assert.ok(player.includes('target="_blank" rel="noopener noreferrer"'));
   assert.ok(!player.includes("isSafariPlaybackClient"));
   assert.ok(!player.includes("shouldShowSafariRecovery"));
   assert.ok(player.includes('readBunnyPlayerEvent'));

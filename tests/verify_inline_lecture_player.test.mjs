@@ -16,17 +16,14 @@ test('Bunny player is present on first render, with no thumbnail or extra click 
   assert.equal(player.includes('hasStarted'), false);
 });
 
-test('video stays embedded; browser option is always available with a trusted lecture URL', () => {
+test('video stays embedded, without buttons of our own under it', () => {
   assert.ok(player.includes('referrerPolicy="no-referrer"'));
   assert.ok(player.includes('allowFullScreen'));
   assert.equal(player.includes('Open in Safari'), false);
-  assert.ok(player.includes('getTrustedStandaloneBunnyUrl'));
-  assert.ok(player.includes('canOpenVideoInBrowser'));
-  assert.ok(player.includes('{canOpenBrowser && ('));
-  assert.ok(player.includes('const canOpenBrowser = canOpenVideoInBrowser(directPlayerUrl)'));
+  for (const gone of ['lp-tool', 'Full screen', 'Reload video', 'Open Video in Browser', 'target="_blank"']) assert.equal(player.includes(gone), false, gone);
+  assert.equal(page.includes('historyError'), false);
   assert.ok(!player.includes('isSafariPlaybackClient'));
   assert.ok(player.includes('readBunnyPlayerEvent'));
-  assert.ok(player.includes('target="_blank" rel="noopener noreferrer"'));
   assert.equal(player.includes('onClick={() => window.open'), false);
 });
 

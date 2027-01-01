@@ -1,36 +1,19 @@
-/* Lecture player frame: fits the phone, full screen is sideways. See components/LandscapeFrame.jsx. */
+/* Lecture player frame: fits the phone, full screen is Bunny's own button. See components/LandscapeFrame.jsx. */
 .lf-frame.video-player-container{aspect-ratio:16/9;border-radius:16px;background:#0c0d10}
 .lf-frame.video-player-container>iframe{width:calc(100% / var(--player-scale,1))!important;height:calc(100% / var(--player-scale,1))!important;max-width:none;transform:scale(var(--player-scale,1));transform-origin:0 0}
+.lf-frame.video-player-container>iframe:fullscreen{width:100vw!important;height:100vh!important;transform:none!important}
 .lf-frame>video{object-fit:contain}
-.lf-hint{position:absolute;top:14px;left:50%;z-index:5;padding:.45rem .9rem;border-radius:99px;color:#fff;background:rgba(10,7,6,.75);font-size:.8rem;white-space:nowrap;pointer-events:none;transform:translateX(-50%);animation:lfHint 3.5s ease both}
-@keyframes lfHint{0%,80%{opacity:1}100%{opacity:0;visibility:hidden}}
-
 /* A phone held sideways: keep the whole picture between the header and the menu. */
-@media (orientation:landscape) and (max-height:500px){.lp-stage .lf-frame.video-player-container:not(.is-full){max-width:calc((100vh - 190px)*16/9)!important;min-height:0!important;margin-inline:auto}}
+@media (orientation:landscape) and (max-height:500px){.lp-stage .lf-frame.video-player-container{max-width:calc((100vh - 190px)*16/9)!important;min-height:0!important;margin-inline:auto}}
 
-/* Full screen */
-.lf-frame.video-player-container.is-full,.lf-frame.video-player-container:fullscreen{width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;aspect-ratio:auto;border:0;border-radius:0;background:#000}
-.lf-frame.video-player-container.is-full>iframe,.lf-frame.video-player-container.is-full>video{position:absolute!important;inset:0;width:100%!important;height:100%!important;transform:none}
-.lf-frame.video-player-container.is-turned{position:fixed!important;inset:0;z-index:3000}
-@media (orientation:portrait) and (pointer:coarse){
-  /* The phone is still upright: show the lecture sideways so it fills the screen. */
-  .lf-frame.video-player-container.is-full>iframe,.lf-frame.video-player-container.is-full>video{inset:auto!important;top:0!important;left:100%!important;width:100vh!important;width:100dvh!important;height:100vw!important;transform:rotate(90deg);transform-origin:0 0}
-  .lf-frame.is-full .lf-hint{top:50%;left:auto;right:-90px;width:220px;text-align:center;transform:rotate(90deg)}
-}
-
-/* Buttons under the video */
-.lp-tools{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.7rem}
-.lp-tool{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:44px;padding:0 1rem;border:1px solid var(--border-subtle);border-radius:12px;background:var(--bg-card);color:var(--text-primary);font-size:.84rem;font-weight:650;text-decoration:none;cursor:pointer}
-.lp-tool:hover{color:var(--text-primary);border-color:var(--brand-terracotta);background:var(--bg-accent-tint)}
-.lp-tool.is-main,.lp-tool.is-main:hover{border-color:transparent;color:#fff;background:linear-gradient(135deg,#c4623c,#a9442f)}
-.lp-status{flex:1 1 100%;margin:0;padding:.7rem .85rem;border:1px solid var(--border-strong);border-radius:12px;background:var(--bg-subtle);font-size:.84rem;color:var(--text-primary)}
+.lp-status{margin:.7rem 0 0;padding:.7rem .85rem;border:1px solid var(--border-strong);border-radius:12px;background:var(--bg-subtle);font-size:.84rem;color:var(--text-primary)}
+.lp-status button{padding:0;border:0;background:none;font-weight:700;color:var(--brand-terracotta);text-decoration:underline;cursor:pointer}
+.lp-back{margin-top:.7rem}
+.lp-back .ap-back{margin:0}
+.lp-back+.plx-card{margin-top:.3rem}
 
 @media (max-width:767px){
   /* Edge to edge, like a video app */
-  .lp-stage{margin-inline:-.9rem}
+  .lp-stage{margin:-15px -.9rem 0}
   .lp-stage .lf-frame.video-player-container{border-radius:0}
-  .lp-tools{display:grid;grid-template-columns:1fr auto auto}
-  .lp-tool:not(.is-main) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  .lp-tool:not(.is-main){width:46px;padding:0}
-  .lp-status{grid-column:1/-1}
 }

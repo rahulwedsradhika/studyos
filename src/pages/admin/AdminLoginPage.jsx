@@ -5,8 +5,6 @@ import { ArrowLeft, ArrowRight, CheckCircle2, LoaderCircle, Mail, ShieldCheck } 
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import '../../styles/adminDesignSystem.css';
 
-const OWNER_EMAIL = 'mukeshk65018@gmail.com';
-
 export default function AdminLoginPage() {
   const { requestAdminOtp, verifyAdminOtp, loginWithGoogle, isAuthenticated, adminUser } = useAdminAuth();
   const navigate = useNavigate();
@@ -99,7 +97,7 @@ export default function AdminLoginPage() {
 
         {step === 'email' ? <form onSubmit={sendCode}>
           <label htmlFor="admin-email" style={{ display: 'block', fontWeight: 700, marginBottom: 8, color: 'var(--admin-text-secondary)' }}>Administrator Gmail address</label>
-          <div style={{ position: 'relative', marginBottom: 18 }}><Mail size={17} style={{ position: 'absolute', left: 14, top: 14, color: 'var(--admin-text-muted)' }} /><input id="admin-email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder={OWNER_EMAIL} className="admin-input" style={{ paddingLeft: 42, minHeight: 48 }} /></div>
+          <div style={{ position: 'relative', marginBottom: 18 }}><Mail size={17} style={{ position: 'absolute', left: 14, top: 14, color: 'var(--admin-text-muted)' }} /><input id="admin-email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="Enter your Gmail address" className="admin-input" style={{ paddingLeft: 42, minHeight: 48 }} /></div>
           <button type="submit" disabled={busy} className="admin-btn admin-btn-primary" style={{ width: '100%', minHeight: 50, fontSize: 15 }}>{busy ? <><LoaderCircle size={17} className="spin" /> Sending code…</> : <>Send a sign-in code <ArrowRight size={17} /></>}</button>
         </form> : <form onSubmit={submitCode}>
           <div style={{ marginBottom: 14, fontSize: 14, color: 'var(--admin-text-secondary)' }}>Enter the 6-digit code sent to <strong style={{ overflowWrap: 'anywhere' }}>{email}</strong>.</div>

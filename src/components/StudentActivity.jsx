@@ -1,24 +1,26 @@
+// The student's own learning history: the "Continue learning" card and the two history lists on Home.
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Play, Clock, GraduationCap, ArrowUpRight, History, Trophy } from 'lucide-react';
+import { Bookmark, BookOpenText, ChevronRight, GraduationCap, Play, Radio, Sparkles } from 'lucide-react';
 import { studentFetch } from '../services/studentFetch';
-import { ListSkeleton } from './Skeleton';
-import '../styles/studentActivity.css';
+import { Empty, Row, SectionHead } from './study/StudyKit';
+import '../styles/skeleton.css';
 
+const SHOWN = 4;
 const lectureLink = item => `/lesson/${encodeURIComponent(item.chapter_id)}?lecture=${encodeURIComponent(item.lecture_id)}`;
 const dateLabel = value => new Date(value).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
 
-export default function StudentActivity() {
+export function useStudentActivity() {
   const [activity, setActivity] = useState(null);
   const [error, setError] = useState(false);
   useEffect(() => {
     let active = true;
     function refresh() {
-    studentFetch('/api/student/activity', { cache: 'no-store' }).then(async response => {
-      const body = await response.json();
-      if (!response.ok || !body.status) throw new Error('Activity unavailable');
-      if (active) { setActivity(body.data); setError(false); }
-    }).catch(() => { if (active) setError(true); });
+      studentFetch('/api/student/activity', { cache: 'no-store' }).then(async response => {
+        const body = await response.json();
+        if (!response.ok || !body.status) throw new Error('Activity unavailable');
+        if (active) { setActivity(body.data); setError(false); }
+      }).catch(() => { if (active) setError(true); });
     }
     refresh();
     window.addEventListener('student-activity-saved', refresh);
@@ -29,55 +31,64 @@ export default function StudentActivity() {
       window.removeEventListener('focus', refresh);
     };
   }, []);
-  if (error) return <div role="status" className="editorial-card p-4 mb-4 d-flex align-items-center justify-content-between gap-3 flex-wrap"><span>Your learning history could not be loaded.</span><button type="button" className="editorial-btn editorial-btn-secondary" onClick={() => { setError(false); setActivity(null); window.dispatchEvent(new Event('student-activity-saved')); }}>Retry</button></div>;
-  if (!activity) return <ListSkeleton rows={2} label="Loading your learning history" />;
-  const latestLecture = activity.lectures[0];
-  const latestTest = activity.tests[0];
-  return (
-    <section aria-label="Your learning activity" className="student-activity mb-5">
-      <header className="activity-heading"><div><span className="activity-eyebrow">PICK UP YOUR MOMENTUM</span><h2>Your learning, in motion<span>.</span></h2></div><span className="activity-caption"><History size={14} /> Your personal learning trail</span></header>
-      <div className="row g-4 mb-4">
-        <div className="col-12 col-lg-7">
-          <div className="activity-spotlight activity-continue">
-            <span className="editorial-badge editorial-badge-terracotta mb-3"><Play size={14} /> Continue watching</span>
-            <h2 className="h5">{latestLecture?.title || 'Your next lecture starts here'}</h2>
-            <p style={{ color: 'var(--text-secondary)' }}>{latestLecture ? `${latestLecture.chapter_title} · Last watched ${dateLabel(latestLecture.last_watched_at)}` : 'Play a lecture and it will appear here when you return.'}</p>
-            <Link className="editorial-btn editorial-btn-primary" to={latestLecture ? lectureLink(latestLecture) : '/courses'}>{latestLecture ? 'Continue lecture' : 'Browse lectures'}</Link>
-          </div>
-        </div>
-        <div className="col-12 col-lg-5">
-          <div className="activity-spotlight activity-latest-test">
-            <span className="editorial-badge mb-3"><Trophy size={14} /> Latest result</span>
-            <h2 className="h5">{latestTest?.title || 'No tests completed yet'}</h2>
-            <p style={{ color: 'var(--text-secondary)' }}>{latestTest ? `${latestTest.score} / ${latestTest.totalMarks} marks · ${latestTest.accuracy}% accuracy` : 'Your completed tests and results will appear here.'}</p>
-            <Link className="editorial-btn editorial-btn-secondary" to={latestTest ? `/exam/result?attempt=${encodeURIComponent(latestTest.id)}` : '/tests'}>{latestTest ? 'View result' : 'Open test series'}</Link>
-          </div>
-        </div>
+  const retry = () => { setError(false); window.dispatchEvent(new Event('student-activity-saved')); };
+  return { activity, error, retry };
+}
+
+const SHORTCUTS = [
+  { to: '/courses', label: 'Lectures', icon: BookOpenText },
+  { to: '/tests', label: 'Test series', icon: GraduationCap },
+  { to: '/learn-live', label: 'Live classes', icon: Radio },
+  { to: '/bookmarks', label: 'Saved', icon: Bookmark }
+];
+
+export function ContinueDesk({ activity, error }) {
+  const lecture = activity?.lectures?.[0];
+  return <div className="desk-top">
+    {!activity && !error ? <div className="sk desk-wait" role="status" aria-label="Loading your learning history" /> : <section className="desk-feature" aria-label="Continue learning">
+      <svg className="desk-botanical" viewBox="0 0 200 200" fill="none" stroke="#ffcf9a" strokeWidth="1.2" aria-hidden="true">
+        {[0, 45, 90, 135, 180, 225, 270, 315].map(turn => <path key={turn} d="M100 100C78 74 78 42 100 14c22 28 22 60 0 86Z" transform={`rotate(${turn} 100 100)`} />)}
+        <circle cx="100" cy="100" r="16" />
+      </svg>
+      <span className="desk-kicker">{lecture ? <Play size={15} aria-hidden="true" /> : <Sparkles size={15} aria-hidden="true" />}{lecture ? 'Continue learning' : 'Start learning'}</span>
+      <h2>{lecture?.title || 'Choose your next lecture'}</h2>
+      <p>{lecture ? `${lecture.chapter_title} · Last watched ${dateLabel(lecture.last_watched_at)}` : 'Open a course, choose a chapter and play a lecture. It will be kept here for next time.'}</p>
+      <div className="desk-buttons">
+        <Link to={lecture ? lectureLink(lecture) : '/courses'}><Play size={16} aria-hidden="true" />{lecture ? 'Resume' : 'Courses'}</Link>
+        <Link to={lecture ? `/lesson/${encodeURIComponent(lecture.chapter_id)}` : '/tests'}>{lecture ? 'Open chapter' : 'Test series'}</Link>
       </div>
-      <div className="row g-4">
-        <div className="col-12 col-lg-7">
-          <div className="activity-history activity-watch-history">
-            <header className="activity-history-header"><div className="activity-history-title"><span className="activity-icon"><Play size={18} /></span><h2>Watch history</h2></div><span className="activity-count">{activity.lectures.length} lectures</span></header>
-            {!activity.lectures.length && <div className="activity-empty"><span className="activity-empty-icon"><Play size={28} strokeWidth={1.5} /></span><h3>Make room for a little learning</h3><p>Play a lecture and your personal learning trail will begin here.</p><Link to="/courses">Find your next lecture <ArrowUpRight size={14} /></Link></div>}
-            <div className="activity-scroll" tabIndex={0} role="region" aria-label="Learning history entries">
-              {activity.lectures.map((item, index) => <Link className="activity-row" to={lectureLink(item)} key={`${item.chapter_id}-${item.lecture_id}`} style={{ '--delay': `${Math.min(index, 6) * 40}ms` }}>
-                <span className="activity-row-icon"><Play size={16} /></span><div className="activity-row-copy"><strong>{item.title}</strong><span>{item.chapter_title}</span><time dateTime={item.last_watched_at}>{dateLabel(item.last_watched_at)}</time></div><ArrowUpRight size={17} className="activity-arrow" />
-              </Link>)}
-            </div>
-          </div>
-        </div>
-        <div className="col-12 col-lg-5">
-          <div className="activity-history activity-test-history">
-            <header className="activity-history-header"><div className="activity-history-title"><span className="activity-icon"><Trophy size={18} /></span><h2>Test history</h2></div><span className="activity-count">{activity.tests.length} completed</span></header>
-            {!activity.tests.length && <div className="activity-empty"><span className="activity-empty-icon"><Trophy size={28} strokeWidth={1.5} /></span><h3>Your first result is ahead</h3><p>Complete a test to see your scores, accuracy and answer reviews here.</p><Link to="/tests">Explore test series <ArrowUpRight size={14} /></Link></div>}
-            <div className="activity-scroll" tabIndex={0} role="region" aria-label="Learning history entries">
-              {activity.tests.map((item, index) => <Link className="activity-row" to={`/exam/result?attempt=${encodeURIComponent(item.id)}`} key={item.id} style={{ '--delay': `${Math.min(index, 6) * 40}ms` }}>
-                <span className="activity-row-icon"><GraduationCap size={18} /></span><div className="activity-row-copy"><strong>{item.title}</strong><time dateTime={item.completedAt}>{dateLabel(item.completedAt)}</time></div><span className="activity-score">{item.score}<small> / {item.totalMarks}</small></span><ArrowUpRight size={17} className="activity-arrow" />
-              </Link>)}
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
+    </section>}
+    <nav className="desk-links" aria-label="Shortcuts">
+      {SHORTCUTS.map(({ to, label, icon: Icon }) => <Link key={to} to={to}><span aria-hidden="true"><Icon size={19} /></span>{label}<ChevronRight size={16} aria-hidden="true" /></Link>)}
+    </nav>
+  </div>;
+}
+
+function HistoryList({ id, title, items, empty, children }) {
+  const [all, setAll] = useState(false);
+  return <section className="pm-section" aria-labelledby={id}>
+    <SectionHead id={id} title={title} action={items.length > SHOWN &&
+      <button type="button" aria-expanded={all} onClick={() => setAll(value => !value)}>{all ? 'Show less' : `See all ${items.length}`}</button>} />
+    {items.length ? <div className="fd-list is-single">{(all ? items : items.slice(0, SHOWN)).map(children)}</div> : empty}
+  </section>;
+}
+
+export default function StudentActivity({ activity, error, retry }) {
+  if (error && !activity) return <div role="status" className="study-alert pm-section">
+    <span>Your learning history could not be loaded.</span>
+    <button type="button" className="editorial-btn editorial-btn-secondary" onClick={retry}>Try again</button>
+  </div>;
+  if (!activity) return null;
+  return <div className="home-two">
+    <HistoryList id="home-watched" title="Recently watched" items={activity.lectures}
+      empty={<Empty icon={Play} title="No lectures watched yet" note="Lectures you play will be listed here." />}>
+      {(item, index) => <Row key={`${item.chapter_id}-${item.lecture_id}`} to={lectureLink(item)} icon={Play} index={index}
+        title={item.title} note={`${item.chapter_title} · ${dateLabel(item.last_watched_at)}`} />}
+    </HistoryList>
+    <HistoryList id="home-results" title="Your test results" items={activity.tests}
+      empty={<Empty icon={GraduationCap} title="No tests finished yet" note="Your scores will be listed here after your first test." />}>
+      {(item, index) => <Row key={item.id} to={`/exam/result?attempt=${encodeURIComponent(item.id)}`} icon={GraduationCap} tone="test" index={index}
+        title={item.title} note={`${item.accuracy}% accuracy · ${dateLabel(item.completedAt)}`} end={`${item.score}/${item.totalMarks}`} />}
+    </HistoryList>
+  </div>;
 }

@@ -1,5 +1,6 @@
 import React from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import { 
   House, 
   BookOpenText, 
@@ -66,9 +67,15 @@ function Item({ item, pathname }) {
 
 export default function DesktopSidebar({ collapsed, onToggleCollapse }) {
   const { pathname } = useLocation();
+  const { user } = useAuth();
+  const name = (user?.fullName || user?.full_name || user?.name || 'Student').trim();
   return (
     <aside className="app-shell-sidebar" aria-label="Student sidebar">
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', paddingBottom: '0.5rem' }}>
+        <Link to="/profile" className="side-me" title={name}>
+          <span className="side-me-face" aria-hidden="true">{name.charAt(0).toUpperCase()}</span>
+          <span className="nav-text-label"><strong>{name}</strong><small>View profile</small></span>
+        </Link>
         {groups.map(group => (
           <section key={group.label} className="sidebar-nav-section">
             <h2 className="sidebar-heading">{group.label}</h2>

@@ -1,32 +1,26 @@
 import NoteActions from '../components/NoteActions';
 import { notesForLecture } from '../services/lectureNotes';
 import '../styles/classroom.css';
+import '../styles/lecturePlayer.css';
 import { studentFetch as fetch } from '../services/studentFetch';
 import React, { useState, useEffect } from 'react';
-import { useParams, useLocation, Link } from 'react-router-dom';
-import { 
-  Play, 
-  FileText, 
-  Target, 
-  Clock, 
-  ChevronRight, 
-  ArrowLeft, 
-  ArrowRight, 
-  CheckCircle2, 
-  ExternalLink,
-  BookOpen
-} from 'lucide-react';
+import { useParams, useLocation } from 'react-router-dom';
+import { BookOpen, FileText, Play } from 'lucide-react';
 import VideoPlayer from '../components/VideoPlayer';
 import { saveLectureHistory } from '../services/lectureHistory';
 import StudentAppShell from '../components/StudentAppShell';
 import PageContainer from '../components/shell/PageContainer';
 import { LessonSkeleton } from '../components/Skeleton';
+import { BackLink, Empty, Row, SectionHead } from '../components/study/StudyKit';
+import { resolveAssetUrl } from '../services/apiBase';
 
 export default function LessonViewPage() {
   const { subId, id } = useParams();
   const chapterId = id || subId;
   const location = useLocation();
-  const requestedLecture = new URLSearchParams(location.search).get('lecture');
+  const query = new URLSearchParams(location.search);
+  const requestedLecture = query.get('lecture');
+  const sthana = query.get('sthana');
 
   const [chapter, setChapter] = useState(null);
   const [activeTab, setActiveTab] = useState('lessons');
@@ -104,234 +98,92 @@ export default function LessonViewPage() {
       .catch(error => { if (active) setHistoryError(error.message); });
     return () => { active = false; };
   }, [loading, chapterId, activeLectureId]);
+  // Start at the video whenever another lecture is chosen.
+  useEffect(() => { if (activeLectureId) window.scrollTo({ top: 0, behavior: 'instant' }); }, [activeLectureId]);
+
+  const subjectId = (id && subId) || chapter?.subjectId;
+  const chaptersLink = subjectId ? `/chapters/${subjectId}${sthana ? `?sthana=${encodeURIComponent(sthana)}` : ''}` : '/courses';
+  const chapterImage = resolveAssetUrl(chapter?.img);
+  const lectureName = index => lessons[index]?.title || `Lecture ${index + 1}`;
+  const lectureRows = <div className={`fd-list${activeLesson ? ' is-single' : ''}`}>
+    {lessons.map((lesson, index) => <Row key={lesson._id} index={index} number={index + 1} title={lectureName(index)} note={lesson.duration}
+      current={index === activeLessonIndex} onClick={() => setActiveLessonIndex(index)}
+      end={index === activeLessonIndex ? 'Playing' : <span className="fd-play"><Play size={15} /></span>} />)}
+  </div>;
+  const noteRows = list => <div className="fd-list">{list.map(note => <div className="nt" key={note._id || note.id}>
+    <div className="nt-top"><span className="fd-icon is-auto is-pdf" aria-hidden="true"><FileText size={20} /></span>
+      <span className="fd-text"><span className="fd-title">{note.title || 'Chapter notes'}</span>{note.description && <span className="fd-sub">{note.description}</span>}</span></div>
+    <NoteActions noteId={note._id || note.id} title={note.title} />
+  </div>)}</div>;
 
 
   return (
     <StudentAppShell>
       <PageContainer>
-        <div className="simple-classroom">
-        {historyError && <p role="status" className="editorial-card p-3">{historyError}</p>}
-        {/* Breadcrumb Navigation */}
-        <div style={{ marginBottom: '1.25rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-            <Link to="/" style={{ color: 'var(--text-muted)' }}>Home</Link>
-            <ChevronRight size={13} />
-            <Link to="/courses" style={{ color: 'var(--text-muted)' }}>Courses</Link>
-            <ChevronRight size={13} />
-            <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>
-              {chapter?.name || 'Classroom'}
-            </span>
-          </div>
-        </div>
+        {historyError && <p role="status" className="study-alert">{historyError}</p>}
+        {activeLesson ? <BackLink onClick={() => setActiveLessonIndex(null)}>{chapter?.name || 'All lectures'}</BackLink>
+          : <BackLink to={chaptersLink}>{subjectId ? 'Chapters' : 'Courses'}</BackLink>}
 
         {loading ? (
           <LessonSkeleton />
         ) : loadError ? (
-          <div role="alert" className="editorial-card p-4" style={{ color: 'var(--text-primary)', background: 'var(--bg-surface)' }}>
-            <h2 style={{ fontSize: 20 }}>Classroom content could not load</h2>
-            <p>{loadError}</p>
-            <a href="tel:+918795776006">Call support: +91 8795776006</a>
-          </div>
-        ) : (
-          <div>
-            {/* Chapter Header Card */}
-            <div 
-              className="classroom-chapter-summary editorial-card p-3 p-md-4 mb-4 d-flex flex-column flex-sm-row align-items-center gap-3 gap-md-4"
-              style={{ backgroundColor: 'var(--bg-accent-tint)' }}
-            >
-              {/* Thumbnail */}
-              <div 
-                style={{ 
-                  width: '90px', 
-                  height: '90px', 
-                  borderRadius: '10px', 
-                  overflow: 'hidden', 
-                  flexShrink: 0,
-                  backgroundColor: 'var(--bg-surface)',
-                  border: '1px solid var(--border-subtle)'
+          <div role="alert"><Empty icon={BookOpen} title="This chapter could not load" note={loadError}>
+            <a className="editorial-btn editorial-btn-secondary" href="tel:+918795776006">Call support: +91 8795776006</a>
+          </Empty></div>
+        ) : activeLesson ? (
+          <div className="study-classroom">
+            <div>
+              <VideoPlayer
+                src={activeLesson.videoUrl || ""}
+                secureEmbedUrl={activeLesson.secureEmbedUrl || ""}
+                directPlayUrl={activeLesson.directPlayUrl || ""}
+                bunnyId={activeLesson.bunnyID || activeLesson.bunny_id}
+                title={activeLesson.title}
+                faculty={chapter?.faculty || ""}
+                lessonId={activeLesson._id}
+                onPlayback={positionSeconds => {
+                  saveLectureHistory({ chapterId, lectureId: activeLesson._id, positionSeconds })
+                    .then(() => setHistoryError(''))
+                    .catch(error => setHistoryError(error.message));
                 }}
-              >
-                <img 
-                  src={chapter?.img ? (chapter.img.startsWith('http') ? chapter.img : `/${chapter.img}`) : '/upload/1778774858960_1719243095255_Cha. Su. 1.jpg'} 
-                  alt={chapter?.name || 'Chapter'} 
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = '/upload/1778774858960_1719243095255_Cha. Su. 1.jpg';
-                  }}
-                />
-              </div>
-
-              {/* Metadata */}
-              <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
-                  <span className="editorial-badge" style={{ fontSize: '0.72rem' }}>
-                    Faculty: {chapter?.faculty || 'Dr. Rahul Parihar'}
-                  </span>
-                </div>
-                <h1 className="classroom-chapter-title" style={{ fontSize: '1.35rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.25rem' }}>
-                  {chapter?.name || 'Charaka Sutra 1'}
-                </h1>
-                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: 0 }}>
-                  <span className="devanagari-text" style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{chapter?.desc || chapter?.description || 'दीर्घञ्जीवितीय अध्याय'}</span>
-                </p>
-              </div>
+                durationStr={activeLesson.duration}
+                position={`Lecture ${activeLessonIndex + 1} of ${lessons.length}`}
+                hasNext={activeLessonIndex < lessons.length - 1}
+                hasPrev={activeLessonIndex > 0}
+                nextTitle={lectureName(activeLessonIndex + 1)}
+                prevTitle={lectureName(activeLessonIndex - 1)}
+                onNext={() => setActiveLessonIndex(prev => Math.min(prev + 1, lessons.length - 1))}
+                onPrev={() => setActiveLessonIndex(prev => Math.max(prev - 1, 0))}
+              />
+              {activeNotes.length > 0 && <section aria-labelledby="lecture-notes">
+                <SectionHead id="lecture-notes" title="Lecture notes" />
+                {noteRows(activeNotes)}
+              </section>}
             </div>
-
-            {/* 3 Unified Navigation Tabs */}
-            <div className="classroom-tab-list" role="tablist" aria-label="Chapter learning sections" style={{ display: 'flex', borderBottom: '1px solid var(--border-subtle)', marginBottom: '1.5rem', gap: '1.5rem' }}>
-              <button 
-                type="button"
-                onClick={() => setActiveTab('lessons')}
-                role="tab" aria-selected={activeTab === 'lessons'}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.45rem',
-                  padding: '0.65rem 0.25rem',
-                  fontSize: '0.9rem',
-                  fontWeight: 650,
-                  border: 'none',
-                  background: 'transparent',
-                  color: activeTab === 'lessons' ? 'var(--brand-terracotta)' : 'var(--text-muted)',
-                  borderBottom: activeTab === 'lessons' ? '2px solid var(--brand-terracotta)' : '2px solid transparent',
-                  cursor: 'pointer'
-                }}
-              >
-                <Play size={16} />
-                <span>Lectures {lessons.length > 0 && `(${lessons.length})`}</span>
-              </button>
-
-              <button 
-                type="button"
-                onClick={() => setActiveTab('notes')}
-                role="tab" aria-selected={activeTab === 'notes'}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.45rem',
-                  padding: '0.65rem 0.25rem',
-                  fontSize: '0.9rem',
-                  fontWeight: 650,
-                  border: 'none',
-                  background: 'transparent',
-                  color: activeTab === 'notes' ? 'var(--brand-terracotta)' : 'var(--text-muted)',
-                  borderBottom: activeTab === 'notes' ? '2px solid var(--brand-terracotta)' : '2px solid transparent',
-                  cursor: 'pointer'
-                }}
-              >
-                <FileText size={16} />
-                <span>Notes {notes.length > 0 && `(${notes.length})`}</span>
-              </button>
-
-
-            </div>
-
-            {/* Lecture picker and current video */}
-            {activeTab === 'lessons' && (
-              <div className="row g-4 classroom-player-layout">
-                {/* Main Video Stage */}
-                <div className="col-12">
-                  <div className="editorial-card classroom-player-card p-3 p-md-4">
-                    {activeLesson && <button type="button" className="classroom-back" onClick={() => setActiveLessonIndex(null)}><ArrowLeft size={17}/>All lectures <span>{activeLessonIndex + 1} of {lessons.length}</span></button>}
-                    {activeLesson ? (
-                      <VideoPlayer
-                        src={activeLesson.videoUrl || ""}
-                        secureEmbedUrl={activeLesson.secureEmbedUrl || ""}
-                        directPlayUrl={activeLesson.directPlayUrl || ""}
-                        bunnyId={activeLesson.bunnyID || activeLesson.bunny_id}
-                        title={activeLesson.title}
-                        faculty={chapter?.faculty || ""}
-                        lessonId={activeLesson._id}
-                        onPlayback={positionSeconds => {
-                          saveLectureHistory({ chapterId, lectureId: activeLesson._id, positionSeconds })
-                            .then(() => setHistoryError(''))
-                            .catch(error => setHistoryError(error.message));
-                        }}
-                        durationStr={activeLesson.duration}
-                        hasNext={activeLessonIndex < lessons.length - 1}
-                        hasPrev={activeLessonIndex > 0}
-                        onNext={() => setActiveLessonIndex(prev => Math.min(prev + 1, lessons.length - 1))}
-                        onPrev={() => setActiveLessonIndex(prev => Math.max(prev - 1, 0))}
-                      />
-                    ) : lessons.length > 0 ? (
-                      <div className="classroom-lecture-list">
-                        <div className="classroom-list-heading"><h2>Available lectures</h2><p>Choose a lecture to start learning.</p></div>
-                        {lessons.map((lesson, index) => {
-                          return <button type="button" className="classroom-lecture-row" key={lesson._id} onClick={() => setActiveLessonIndex(index)}>
-                          <span className="classroom-lecture-number">{index + 1}</span>
-                          <span className="classroom-lecture-label"><strong>{lesson.title || `Lecture ${index + 1}`}</strong>{lesson.duration && <small><Clock size={13}/>{lesson.duration}</small>}</span>
-                          <span className="classroom-lecture-play"><Play size={18}/><span>Watch</span></span>
-                        </button>;})}
-                      </div>
-                    ) : (
-                      <div className="text-center py-5 text-muted">
-                        <BookOpen size={36} color="var(--brand-terracotta)" style={{ margin: '0 auto 1rem auto' }} />
-                        <h5>No lectures uploaded for this chapter yet.</h5>
-                      </div>
-                    )}
-                    {activeLesson && activeNotes.length > 0 && <section className="classroom-player-notes" aria-label="Lecture notes">
-                      <h2>Lecture notes</h2>
-                      <p>View a PDF or download it for later.</p>
-                      {activeNotes.map(note => <div className="classroom-player-note" key={note._id || note.id}>
-                        <span><FileText size={18}/><strong>{note.title || 'Chapter notes'}</strong></span>
-                        <NoteActions noteId={note._id || note.id} title={note.title}/>
-                      </div>)}
-                    </section>}
-
-
-                  </div>
-                </div>
-
-
-              </div>
-            )}
-
-            {/* TAB 2: NOTES & HANDOUTS */}
-            {activeTab === 'notes' && (
-              <div>
-                {notes.length === 0 ? (
-                  <div className="editorial-card text-center p-5">
-                    <FileText size={36} color="var(--brand-terracotta)" style={{ margin: '0 auto 1rem auto' }} />
-                    <h3 style={{ fontSize: '1.1rem', fontWeight: 650, color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
-                      No digital notes available yet
-                    </h3>
-                    <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                      Commentary handouts for this chapter will be uploaded soon.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="row g-3">
-                    {notes.map((note) => (
-                      <div key={note._id} className="col-12 col-md-6 col-lg-4">
-                        <div className="editorial-card p-4 h-100 d-flex flex-column justify-content-between">
-                          <div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '0.65rem' }}>
-                              <div style={{ color: 'var(--brand-terracotta)' }}><FileText size={22} /></div>
-                              <h3 style={{ fontSize: '0.98rem', fontWeight: 650, color: 'var(--text-primary)', margin: 0 }}>
-                                {note.title}
-                              </h3>
-                            </div>
-                            <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginBottom: '1.25rem', lineHeight: 1.45 }}>
-                              {note.description || 'Authentic verse-by-verse classical commentary analysis.'}
-                            </p>
-                          </div>
-
-                          <div style={{ paddingTop: '0.75rem', borderTop: '1px solid var(--border-subtle)' }}>
-                            <NoteActions noteId={note._id || note.id} title={note.title} />
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-
+            {lessons.length > 1 && <aside className="study-playlist" aria-labelledby="lecture-list">
+              <SectionHead id="lecture-list" title={`Lectures (${lessons.length})`} />
+              {lectureRows}
+            </aside>}
           </div>
-        )}
-        </div>
+        ) : <>
+          <header className="ch">
+            {chapterImage && <img src={chapterImage} alt="" onError={event => { event.currentTarget.style.display = 'none'; }} />}
+            <div>
+              <h1>{chapter?.name || 'Chapter'}</h1>
+              {(chapter?.desc || chapter?.description) && <p className="devanagari-text">{chapter.desc || chapter.description}</p>}
+              {chapter?.faculty && <p>{chapter.faculty}</p>}
+            </div>
+          </header>
+          <div className="plx-seg" role="tablist" aria-label="Chapter learning sections">
+            {[['lessons', 'Lectures', Play, lessons.length], ['notes', 'Notes', FileText, notes.length]].map(([key, label, Icon, count]) =>
+              <button key={key} type="button" role="tab" aria-selected={activeTab === key} onClick={() => setActiveTab(key)}>
+                <Icon size={16} aria-hidden="true" />{label}{count > 0 && <span className="plx-n">{count}</span>}
+              </button>)}
+          </div>
+          {activeTab === 'lessons'
+            ? lessons.length ? lectureRows : <Empty icon={Play} title="No lectures in this chapter yet" />
+            : notes.length ? noteRows(notes) : <Empty icon={FileText} title="No notes in this chapter yet" />}
+        </>}
       </PageContainer>
     </StudentAppShell>
   );

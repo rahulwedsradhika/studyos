@@ -1,4 +1,6 @@
+import { ArrowLeft, ArrowRight, Clock, ExternalLink, Maximize, RotateCw, UserRound } from 'lucide-react';
 import NoteActions from './NoteActions';
+import LandscapeFrame from './LandscapeFrame';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   normalizeVideoSource,
@@ -30,10 +32,14 @@ export default function VideoPlayer({
   onNext,
   onPrev,
   hasNext = false,
-  hasPrev = false
+  hasPrev = false,
+  nextTitle = '',
+  prevTitle = '',
+  position = ''
 }) {
   const [reloadCount, setReloadCount] = useState(0);
   const iframeRef = useRef(null);
+  const frameRef = useRef(null);
   const playbackRef = useRef(onPlayback);
   playbackRef.current = onPlayback;
   const lastActivityRef = useRef(0);
@@ -139,9 +145,9 @@ export default function VideoPlayer({
   }
 
   return (
-    <div className="d-flex flex-column gap-3 w-100" style={{ width: '100%', maxWidth: '100%' }}>
-      <div className="position-relative rounded-3 overflow-hidden w-100 video-player-container"
-        style={{ width: '100%', maxWidth: '100%', aspectRatio: '16/9', minHeight: externalPlaybackUrl ? 210 : 0, backgroundColor: '#0c0d10' }}>
+    <div className="w-100">
+      <div className="lp-stage">
+      <LandscapeFrame ref={frameRef} style={{ minHeight: externalPlaybackUrl ? 210 : 0 }}>
         {externalPlaybackUrl ? (
           <div className="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center p-3 text-center" style={{color:'#f5f3ef',gap:12}}>
             <a href={externalPlaybackUrl} target="_self" rel="noopener noreferrer" referrerPolicy="no-referrer"
@@ -154,7 +160,6 @@ export default function VideoPlayer({
             key={lessonId + '-' + embeddedUrl + '-' + reloadCount}
             src={embeddedUrl}
             className="w-100 h-100 border-0 position-absolute top-0 start-0 active-lecture-iframe"
-            style={{ width: '100%', height: '100%', display: 'block' }}
             title={title}
             loading="eager"
             onLoad={registerPlayerEvents}
@@ -191,96 +196,50 @@ export default function VideoPlayer({
             <p className="small mb-0" style={{ color: '#d0cac2' }}>Please select another lecture or contact support.</p>
           </div>
         )}
+      </LandscapeFrame>
       </div>
 
       {!externalPlaybackUrl && (normalized.type === 'embed' || normalized.type === 'native') && (
-        <div className={`lecture-video-support ${playerStatus === 'failed' || playerStatus === 'timeout' ? 'lecture-video-support--warning' : ''}`}
-          role={playerStatus === 'failed' || playerStatus === 'timeout' ? 'status' : undefined}>
-          <div className="lecture-video-support__copy">
-            <span>
-              {playerStatus === 'failed' ? 'The embedded video reported a playback problem.' :
-               playerStatus === 'timeout' ? 'The video has not confirmed that it loaded. You can retry it.' :
-               'Tap Play inside the video player to watch your lecture here.'}
-            </span>
-          </div>
-          <div className="lecture-video-support__actions">
-            <button type="button"
-              className="editorial-btn editorial-btn-secondary"
-              aria-label={'Reload embedded video: ' + title}
-              onClick={reloadPlayer}>
-              <i className="fa-solid fa-rotate-right" aria-hidden="true" />
-              Reload video
-            </button>
-            {canOpenBrowser && (
-              <a className="editorial-btn editorial-btn-primary"
-                href={directPlayerUrl} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"
-                aria-label={'Open lecture in browser: ' + title}>
-                <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true" />
-                Open Video in Browser
-              </a>
-            )}
-          </div>
+        <div className="lp-tools">
+          {(playerStatus === 'failed' || playerStatus === 'timeout') && normalized.type === 'embed' && (
+            <p className="lp-status" role="status">
+              {playerStatus === 'failed' ? 'The video reported a playback problem. Reload it to try again.'
+                : 'The video is taking long to load. Check your internet, then reload it.'}
+            </p>
+          )}
+          <button type="button" className="lp-tool is-main" onClick={() => frameRef.current?.enter()}>
+            <Maximize size={17} aria-hidden="true" />Full screen
+          </button>
+          <button type="button" className="lp-tool" aria-label={'Reload embedded video: ' + title} title="Reload video" onClick={reloadPlayer}>
+            <RotateCw size={17} aria-hidden="true" /><span>Reload video</span>
+          </button>
+          {canOpenBrowser && (
+            <a className="lp-tool" href={directPlayerUrl} title="Open Video in Browser"
+              target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"
+              aria-label={'Open lecture in browser: ' + title}>
+              <ExternalLink size={17} aria-hidden="true" /><span>Open Video in Browser</span>
+            </a>
+          )}
         </div>
       )}
 
-      {/* Clean Lecture Metadata Card: Only Title, Faculty, Duration & Actions */}
-      <div 
-        className="editorial-card p-3 p-md-4 rounded-3 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3"
-        style={{
-          backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-subtle)'
-        }}
-      >
-        <div style={{ flex: 1, minWidth: 0 }}>
-          {/* Metadata Badges: Faculty and Duration */}
-          <div className="d-flex align-items-center gap-2 flex-wrap mb-1">
-            {faculty && (
-              <span className="editorial-badge" style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                <i className="fa-solid fa-user-doctor me-1" style={{ color: 'var(--brand-terracotta, #D97706)' }}></i>
-                {faculty}
-              </span>
-            )}
-            {durationStr && (
-              <span className="editorial-badge" style={{ fontSize: '0.82rem' }}>
-                <i className="fa-regular fa-clock me-1"></i>
-                {durationStr}
-              </span>
-            )}
-          </div>
-
-          {/* Lecture Title */}
-          <h2 className="fw-bold mb-0" style={{ fontSize: '1.25rem', color: 'var(--text-primary)', lineHeight: 1.35 }}>
-            {title}
-          </h2>
-        </div>
-
-        {/* Action Controls: PDF Notes and Navigation */}
-        <div className="d-flex align-items-center gap-2 flex-shrink-0 flex-wrap">
-          {noteId && <NoteActions noteId={noteId} title={noteTitle} />}
-
-          {hasPrev && (
-            <button 
-              onClick={onPrev} 
-              className="editorial-btn editorial-btn-secondary"
-              style={{ fontSize: '0.85rem', padding: '0.55rem 0.9rem' }}
-              title="Previous Lesson"
-            >
-              <i className="fa-solid fa-chevron-left"></i> Previous
-            </button>
-          )}
-
-          {hasNext && (
-            <button 
-              onClick={onNext} 
-              className="editorial-btn editorial-btn-primary"
-              style={{ fontSize: '0.85rem', padding: '0.55rem 1rem' }}
-              title="Next Lesson"
-            >
-              Next Lesson <i className="fa-solid fa-chevron-right ms-1"></i>
-            </button>
-          )}
-        </div>
-      </div>
+      <section className="plx-card" aria-label="About this lecture">
+        {position && <p className="cc-eyebrow">{position}</p>}
+        <h2 className="plx-title">{title}</h2>
+        {(faculty || durationStr) && <div className="plx-chips">
+          {faculty && <span><UserRound size={13} aria-hidden="true" />{faculty}</span>}
+          {durationStr && <span><Clock size={13} aria-hidden="true" />{durationStr}</span>}
+        </div>}
+        {noteId && <NoteActions noteId={noteId} title={noteTitle} />}
+        {(hasPrev || hasNext) && <div className="plx-nav">
+          {hasPrev && <button type="button" onClick={onPrev} className="plx-step is-prev">
+            <ArrowLeft size={17} aria-hidden="true" /><span><small>Previous</small><strong>{prevTitle || 'Previous lecture'}</strong></span>
+          </button>}
+          {hasNext && <button type="button" onClick={onNext} className="plx-step is-next">
+            <span><small>Up next</small><strong>{nextTitle || 'Next lecture'}</strong></span><ArrowRight size={17} aria-hidden="true" />
+          </button>}
+        </div>}
+      </section>
     </div>
   );
 }

@@ -2,7 +2,6 @@ import PortalStyleGate from './components/PortalStyleGate';
 import PageLoader from './components/PageLoader';
 import { loadPageFile, isPageFileError, mayAutoReload } from './services/pageLoading';
 import { prefetchPortalStyles } from './services/portalStyles';
-const AdminLiveClassesPage = lazyPage(() => import('./pages/admin/AdminLiveClassesPage'));
 import React, { useEffect, lazy, Suspense } from 'react';
 import { HashRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
@@ -36,6 +35,7 @@ const AdminReportsAndExports = lazyPage(() => import('./pages/admin/AdminReports
 const AdminEmailCenter = lazyPage(() => import('./pages/admin/AdminEmailCenter'));
 const AdminGoogleLoginSettings = lazyPage(() => import('./pages/admin/AdminGoogleLoginSettings'));
 const AdminDemoLinks = lazyPage(() => import('./pages/admin/AdminDemoLinks'));
+const AdminLiveClassesPage = lazyPage(() => import('./pages/admin/AdminLiveClassesPage'));
 const DemoAccessPage = lazyPage(() => import('./pages/DemoAccessPage'));
 
 // Student Educational Pages

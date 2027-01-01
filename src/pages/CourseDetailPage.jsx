@@ -1,3 +1,5 @@
+import '../styles/studyKit.css';
+import '../styles/lecturePlayer.css';
 import { studentFetch as fetch } from '../services/studentFetch';
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';

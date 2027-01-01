@@ -1,0 +1,75 @@
+// Shared building blocks of the student pages: headings, picture cards, rows, search and filters.
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, ChevronRight, Search, X } from 'lucide-react';
+import { resolveAssetUrl } from '../../services/apiBase';
+import '../../styles/studyKit.css';
+
+export const Dot = () => <span className="page-heading-dot" aria-hidden="true" />;
+
+export function BackLink({ to, onClick, children }) {
+  const inner = <><ArrowLeft size={15} aria-hidden="true" /> {children}</>;
+  return to ? <Link to={to} className="ap-back">{inner}</Link> : <button type="button" className="ap-back" onClick={onClick}>{inner}</button>;
+}
+
+export function PageHead({ title, note, children }) {
+  return <header className="pm-page-head"><div><h1>{title}<Dot /></h1>{note && <p>{note}</p>}</div>{children}</header>;
+}
+
+export function SectionHead({ id, title, link, action }) {
+  return <div className="pm-head">
+    <h2 id={id}>{title}</h2>
+    {link && <Link to={link.to}>{link.label} <ChevronRight size={15} aria-hidden="true" /></Link>}
+    {action}
+  </div>;
+}
+
+/** 16:9 picture; without one (or if it fails to load) a plain cover with the title. */
+export function Banner({ img, title }) {
+  const [failed, setFailed] = useState(false);
+  const source = resolveAssetUrl(img);
+  if (source && !failed) return <div className="cb"><img src={source} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} /></div>;
+  return <div className="cb cb-house" aria-hidden="true">
+    <svg className="cb-leaf" viewBox="0 0 120 120"><path d="M20 104C20 52 52 18 106 14c-2 54-36 88-86 90Zm0 0 58-58" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
+    <span className="cb-title">{title}</span>
+  </div>;
+}
+
+/** The whole card is one link. */
+export function PictureCard({ to, img, eyebrow, title, note, meta, action = 'Open', index = 0 }) {
+  return <article className="cc ap-rise" style={{ '--i': Math.min(index, 8) }}>
+    <Banner img={img} title={title} />
+    <div className="cc-body">
+      {eyebrow && <p className="cc-eyebrow">{eyebrow}</p>}
+      <h3 className="cc-title"><Link to={to} className="cc-link">{title}</Link></h3>
+      {note && <p className="cc-note">{note}</p>}
+      <div className="cc-foot"><span className="cc-meta">{meta}</span><span className="cc-go">{action} <ChevronRight size={15} aria-hidden="true" /></span></div>
+    </div>
+  </article>;
+}
+
+/** A list row with a small picture, number or icon in front. */
+export function Row({ to, onClick, img, icon: Icon, number, tone = 'lec', title, note, end, current = false, index = 0 }) {
+  const [failed, setFailed] = useState(false);
+  const source = img && !failed ? resolveAssetUrl(img) : '';
+  const inner = <>
+    {source ? <img className="fd-icon" src={source} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
+      : <span className={`fd-icon is-auto is-${tone}`} aria-hidden="true">{Icon ? <Icon size={20} /> : number}</span>}
+    <span className="fd-text"><span className="fd-title">{title}</span>{note && <span className="fd-sub">{note}</span>}</span>
+    <span className="fd-end" aria-hidden="true">{end || <ChevronRight size={18} />}</span>
+  </>;
+  const shared = { className: 'fd ap-rise', style: { '--i': Math.min(index, 8) }, 'aria-current': current ? 'true' : undefined };
+  return to ? <Link to={to} {...shared}>{inner}</Link> : <button type="button" onClick={onClick} {...shared}>{inner}</button>;
+}
+
+export function SearchBox({ value, onChange, placeholder }) {
+  return <div className="pm-search">
+    <Search size={18} aria-hidden="true" />
+    <input type="search" value={value} onChange={event => onChange(event.target.value)} placeholder={placeholder} aria-label={placeholder} />
+    {value && <button type="button" onClick={() => onChange('')} aria-label="Clear search"><X size={16} /></button>}
+  </div>;
+}
+
+export function Empty({ icon: Icon, title, note, children }) {
+  return <div className="plx-empty">{Icon && <span aria-hidden="true"><Icon size={22} /></span>}<strong>{title}</strong>{note && <small>{note}</small>}{children}</div>;
+}

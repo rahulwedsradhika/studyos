@@ -24,18 +24,23 @@ export function SectionHead({ id, title, link, action }) {
   </div>;
 }
 
-/** 16:9 banner. Another shape is shown whole on a blurred copy of itself. When `img` is missing or broken
+/** The banner has writing on it, so the frame takes the picture's own shape and nothing is cut. Very tall or very
+ *  wide pictures are shown whole on a blurred copy of themselves. When `img` is missing or broken
  *  `fallback` is used (the chapter's or series' own banner), then a plain cover with the title. */
 export function Banner({ img, fallback, title }) {
   const [failed, setFailed] = useState([]);
-  const [whole, setWhole] = useState('');
+  const [shape, setShape] = useState(null);
   const source = [img, fallback].map(value => resolveAssetUrl(value)).find(value => value && !failed.includes(value));
-  if (source) return <div className="cb">
-    {whole === source && <img className="cb-blur" src={source} alt="" aria-hidden="true" />}
-    <img className={whole === source ? 'is-whole' : undefined} src={source} alt="" loading="lazy" decoding="async"
-      onLoad={event => { const { naturalWidth: w, naturalHeight: h } = event.currentTarget; if (h && Math.abs(w / h - 16 / 9) > 0.08) setWhole(source); }}
-      onError={() => setFailed(list => [...list, source])} />
-  </div>;
+  if (source) {
+    const ratio = shape?.source === source ? shape.ratio : 0;
+    const odd = ratio > 0 && (ratio < 1.2 || ratio > 2);
+    return <div className="cb" style={ratio ? { aspectRatio: Math.min(2, Math.max(1.2, ratio)) } : undefined}>
+      {odd && <img className="cb-blur" src={source} alt="" aria-hidden="true" />}
+      <img className={odd ? 'is-whole' : undefined} src={source} alt="" loading="lazy" decoding="async"
+        onLoad={event => { const { naturalWidth: w, naturalHeight: h } = event.currentTarget; if (h) setShape({ source, ratio: w / h }); }}
+        onError={() => setFailed(list => [...list, source])} />
+    </div>;
+  }
   return <div className="cb cb-house" aria-hidden="true">
     <svg className="cb-leaf" viewBox="0 0 120 120"><path d="M20 104C20 52 52 18 106 14c-2 54-36 88-86 90Zm0 0 58-58" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
     <span className="cb-title">{title}</span>
@@ -43,8 +48,8 @@ export function Banner({ img, fallback, title }) {
 }
 
 /** The whole card is one link. */
-export function PictureCard({ to, onClick, img, fallback, eyebrow, title, note, meta, action = 'Open', index = 0 }) {
-  return <article className="cc ap-rise" style={{ '--i': Math.min(index, 8) }}>
+export function PictureCard({ to, onClick, img, fallback, eyebrow, title, note, meta, action = 'Open', current = false, index = 0 }) {
+  return <article className={`cc ap-rise${current ? ' is-current' : ''}`} aria-current={current ? 'true' : undefined} style={{ '--i': Math.min(index, 8) }}>
     <Banner img={img} fallback={fallback} title={title} />
     <div className="cc-body">
       {eyebrow && <p className="cc-eyebrow">{eyebrow}</p>}
@@ -56,10 +61,9 @@ export function PictureCard({ to, onClick, img, fallback, eyebrow, title, note, 
 }
 
 /** A list row with a small picture, number or icon in front. */
-export function Row({ to, onClick, img, fallback, icon: Icon, number, tone = 'lec', title, note, end, current = false, index = 0 }) {
+export function Row({ to, onClick, icon: Icon, number, tone = 'lec', title, note, end, current = false, index = 0 }) {
   const inner = <>
-    {img || fallback ? <span className="fd-thumb"><Banner img={img} fallback={fallback} title={title} /></span>
-      : <span className={`fd-icon is-auto is-${tone}`} aria-hidden="true">{Icon ? <Icon size={20} /> : number}</span>}
+    <span className={`fd-icon is-auto is-${tone}`} aria-hidden="true">{Icon ? <Icon size={20} /> : number}</span>
     <span className="fd-text"><span className="fd-title">{title}</span>{note && <span className="fd-sub">{note}</span>}</span>
     <span className="fd-end" aria-hidden="true">{end || <ChevronRight size={18} />}</span>
   </>;

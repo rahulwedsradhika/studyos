@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bookmark, BookOpenText, ChevronRight, GraduationCap, Play, Radio, Sparkles } from 'lucide-react';
 import { studentFetch } from '../services/studentFetch';
-import { Banner, Empty, Row, SectionHead } from './study/StudyKit';
+import { Banner, Empty, PictureCard, Row, SectionHead } from './study/StudyKit';
 import '../styles/skeleton.css';
 
 const SHOWN = 4;
@@ -37,20 +37,24 @@ export function useStudentActivity() {
 
 // The history has no pictures of its own, so the banner of each listed chapter is read once and remembered.
 const IMAGES_KEY = 'ayur_chapter_banners';
-export function useChapterBanners(lectures) {
-  const ids = [...new Set((lectures || []).slice(0, SHOWN).map(item => String(item.chapter_id)))].join(',');
+export function useChapterBanners(lectures, all) {
+  const ids = [...new Set((lectures || []).slice(0, all ? undefined : SHOWN).map(item => String(item.chapter_id)))].join(',');
   const [images, setImages] = useState(() => { try { return JSON.parse(sessionStorage.getItem(IMAGES_KEY)) || {}; } catch { return {}; } });
   useEffect(() => {
     let active = true;
-    for (const id of ids.split(',').filter(value => value && !(value in images))) {
-      studentFetch(`/api/student/chapter-details/${encodeURIComponent(id)}`).then(response => response.json()).then(body => {
-        if (active && body?.status) setImages(known => {
-          const next = { ...known, [id]: body.data?.img || body.data?.videos?.[0]?.thumbnailUrl || '' };
-          try { sessionStorage.setItem(IMAGES_KEY, JSON.stringify(next)); } catch { /* storage is full or off */ }
-          return next;
-        });
-      }).catch(() => {});
-    }
+    (async () => { // one after another, to stay light on the server
+      for (const id of ids.split(',').filter(value => value && !(value in images))) {
+        if (!active) return;
+        try {
+          const body = await (await studentFetch(`/api/student/chapter-details/${encodeURIComponent(id)}`)).json();
+          if (active && body?.status) setImages(known => {
+            const next = { ...known, [id]: body.data?.img || body.data?.videos?.[0]?.thumbnailUrl || '' };
+            try { sessionStorage.setItem(IMAGES_KEY, JSON.stringify(next)); } catch { /* storage is full or off */ }
+            return next;
+          });
+        } catch { /* the card keeps its plain cover */ }
+      }
+    })();
     return () => { active = false; };
   }, [ids]);
   return images;
@@ -87,31 +91,31 @@ export function ContinueDesk({ activity, error, banners = {} }) {
   </div>;
 }
 
-function HistoryList({ id, title, items, empty, children }) {
-  const [all, setAll] = useState(false);
+function HistoryList({ id, title, items, empty, all, setAll, cards = false, children }) {
   return <section className="pm-section" aria-labelledby={id}>
     <SectionHead id={id} title={title} action={items.length > SHOWN &&
       <button type="button" aria-expanded={all} onClick={() => setAll(value => !value)}>{all ? 'Show less' : `See all ${items.length}`}</button>} />
-    {items.length ? <div className="fd-list is-single">{(all ? items : items.slice(0, SHOWN)).map(children)}</div> : empty}
+    {items.length ? <div className={cards ? all ? 'pc-grid is-small' : 'pc-rail' : 'fd-list'}>{(all ? items : items.slice(0, SHOWN)).map(children)}</div> : empty}
   </section>;
 }
 
-export default function StudentActivity({ activity, error, retry, banners = {} }) {
+export default function StudentActivity({ activity, error, retry, banners = {}, allLectures, setAllLectures }) {
+  const [allTests, setAllTests] = useState(false);
   if (error && !activity) return <div role="status" className="study-alert pm-section">
     <span>Your learning history could not be loaded.</span>
     <button type="button" className="editorial-btn editorial-btn-secondary" onClick={retry}>Try again</button>
   </div>;
   if (!activity) return null;
-  return <div className="home-two">
-    <HistoryList id="home-watched" title="Recently watched" items={activity.lectures}
+  return <>
+    <HistoryList id="home-watched" title="Recently watched" items={activity.lectures} cards all={allLectures} setAll={setAllLectures}
       empty={<Empty icon={Play} title="No lectures watched yet" note="Lectures you play will be listed here." />}>
-      {(item, index) => <Row key={`${item.chapter_id}-${item.lecture_id}`} to={lectureLink(item)} img={banners[item.chapter_id]} icon={Play} index={index}
-        title={item.title} note={`${item.chapter_title} · ${dateLabel(item.last_watched_at)}`} />}
+      {(item, index) => <PictureCard key={`${item.chapter_id}-${item.lecture_id}`} to={lectureLink(item)} img={banners[item.chapter_id]} index={index}
+        title={item.title} note={item.chapter_title} meta={dateLabel(item.last_watched_at)} action="Watch" />}
     </HistoryList>
-    <HistoryList id="home-results" title="Your test results" items={activity.tests}
+    <HistoryList id="home-results" title="Your test results" items={activity.tests} all={allTests} setAll={setAllTests}
       empty={<Empty icon={GraduationCap} title="No tests finished yet" note="Your scores will be listed here after your first test." />}>
       {(item, index) => <Row key={item.id} to={`/exam/result?attempt=${encodeURIComponent(item.id)}`} icon={GraduationCap} tone="test" index={index}
         title={item.title} note={`${item.accuracy}% accuracy · ${dateLabel(item.completedAt)}`} end={`${item.score}/${item.totalMarks}`} />}
     </HistoryList>
-  </div>;
+  </>;
 }

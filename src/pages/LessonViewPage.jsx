@@ -11,7 +11,7 @@ import { saveLectureHistory } from '../services/lectureHistory';
 import StudentAppShell from '../components/StudentAppShell';
 import PageContainer from '../components/shell/PageContainer';
 import { LessonSkeleton } from '../components/Skeleton';
-import { BackLink, Banner, Empty, PictureCard, Row, SectionHead } from '../components/study/StudyKit';
+import { BackLink, Banner, Empty, PictureCard, SectionHead } from '../components/study/StudyKit';
 
 export default function LessonViewPage() {
   const { subId, id } = useParams();
@@ -105,12 +105,8 @@ export default function LessonViewPage() {
   const lectureName = index => lessons[index]?.title || `Lecture ${index + 1}`;
   const lectureCards = <div className="pc-grid is-small is-tall">
     {lessons.map((lesson, index) => <PictureCard key={lesson._id} index={index} img={lesson.thumbnailUrl} fallback={chapter?.img} eyebrow={`Lecture ${index + 1}`}
-      title={lectureName(index)} meta={lesson.duration} action="Watch" onClick={() => setActiveLessonIndex(index)} />)}
-  </div>;
-  const lectureRows = <div className="fd-list is-single">
-    {lessons.map((lesson, index) => <Row key={lesson._id} index={index} img={lesson.thumbnailUrl} fallback={chapter?.img} title={lectureName(index)} note={lesson.duration}
-      current={index === activeLessonIndex} onClick={() => setActiveLessonIndex(index)}
-      end={index === activeLessonIndex ? 'Playing' : <span className="fd-play"><Play size={15} /></span>} />)}
+      title={lectureName(index)} meta={lesson.duration} current={index === activeLessonIndex}
+      action={index === activeLessonIndex ? 'Playing' : 'Watch'} onClick={() => setActiveLessonIndex(index)} />)}
   </div>;
   const noteRows = list => <div className="fd-list">{list.map(note => <div className="nt" key={note._id || note.id}>
     <div className="nt-top"><span className="fd-icon is-auto is-pdf" aria-hidden="true"><FileText size={20} /></span>
@@ -164,18 +160,19 @@ export default function LessonViewPage() {
             </div>
             {lessons.length > 1 && <aside className="study-playlist" aria-labelledby="lecture-list">
               <SectionHead id="lecture-list" title={`Lectures (${lessons.length})`} />
-              {lectureRows}
+              {lectureCards}
             </aside>}
           </div>
         ) : <>
           <header className="ch">
-            <Banner img={chapter?.img} fallback={lessons[0]?.thumbnailUrl} title={chapter?.name} />
             <div>
               <h1>{chapter?.name || 'Chapter'}</h1>
               {(chapter?.desc || chapter?.description) && <p className="devanagari-text">{chapter.desc || chapter.description}</p>}
               {chapter?.faculty && <p>{chapter.faculty}</p>}
             </div>
           </header>
+          {/* The lecture cards carry the banner; show it on its own where there are no cards. */}
+          {(activeTab === 'notes' || !lessons.length) && chapter?.img && <div className="chapter-banner"><Banner img={chapter.img} title={chapter.name} /></div>}
           <div className="plx-seg" role="tablist" aria-label="Chapter learning sections">
             {[['lessons', 'Lectures', Play, lessons.length], ['notes', 'Notes', FileText, notes.length]].map(([key, label, Icon, count]) =>
               <button key={key} type="button" role="tab" aria-selected={activeTab === key} onClick={() => setActiveTab(key)}>

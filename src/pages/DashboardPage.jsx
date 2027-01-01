@@ -40,7 +40,8 @@ export default function DashboardPage() {
   }, []);
 
   const { activity, error, retry } = useStudentActivity();
-  const banners = useChapterBanners(activity?.lectures);
+  const [allLectures, setAllLectures] = useState(false);
+  const banners = useChapterBanners(activity?.lectures, allLectures);
   const today = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
   const studentName = (user?.fullName || user?.full_name || user?.name || '').trim();
 
@@ -70,7 +71,7 @@ export default function DashboardPage() {
             : <div className="pc-rail">{courses.slice(0, 6).map((course, index) => <StudentCourseCard key={course._id} course={course} index={index} />)}</div>}
         </section>}
 
-        <StudentActivity activity={activity} error={error} retry={retry} banners={banners} />
+        <StudentActivity activity={activity} error={error} retry={retry} banners={banners} allLectures={allLectures} setAllLectures={setAllLectures} />
 
         {(testsLoading || testSeries.length > 0) && <section className="pm-section" aria-labelledby="home-tests">
           <SectionHead id="home-tests" title="Test series" link={{ to: '/tests', label: 'See all' }} />

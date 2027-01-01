@@ -42,3 +42,12 @@ test('fallback video includes inline playback and browser controls', () => {
   assert.ok(player.includes('playsInline'));
   assert.ok(player.includes('preload="metadata"'));
 });
+
+test('recordings that moved from Vimeo play from Bunny, and a lecture without a video says so', () => {
+  const moved = JSON.parse(readFileSync(new URL('../src/data/movedVideos.json', import.meta.url), 'utf8'));
+  for (const id of Object.values(moved)) assert.match(id, /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
+  assert.equal(new Set(Object.values(moved)).size, Object.keys(moved).length);
+  assert.ok(page.includes('movedVideos[v._id || v.id]'));
+  assert.ok(page.includes('Video not available'));
+  assert.ok(player.includes('referrerPolicy="no-referrer"'));
+});

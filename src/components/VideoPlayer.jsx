@@ -191,8 +191,8 @@ export default function VideoPlayer({
           <div className="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center p-4 text-center"
             role="status" style={{ backgroundColor: '#17191b', color: '#f5f3ef' }}>
             <i className="fa-solid fa-video-slash fa-2x mb-2" aria-hidden="true" />
-            <h3 className="h6 mb-2" style={{ color: '#f5f3ef' }}>No video available for this lecture</h3>
-            <p className="small mb-0" style={{ color: '#d0cac2' }}>Please select another lecture or contact support.</p>
+            <h3 className="h6 mb-2" style={{ color: '#f5f3ef' }}>This lecture has no video right now</h3>
+            <p className="small mb-0" style={{ color: '#d0cac2' }}>Please choose another lecture. Notes, if any, are below.</p>
           </div>
         )}
       </LandscapeFrame>

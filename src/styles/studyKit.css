@@ -237,6 +237,7 @@ html[data-reduce-motion="true"] .ap-rise{animation:none}
 .lec-list .fd{padding:.8rem .85rem}
 .lec-list .fd-icon.is-lec{color:#fff;background:var(--bronze);font-size:1.15rem;font-weight:800;box-shadow:inset 0 1px 0 #ffffff40}
 .fd-play.is-on{background:var(--brand-terracotta)}
+.fd-play.is-off{color:var(--text-muted);background:var(--bg-subtle)}
 .study-playlist .fd-list{grid-template-columns:minmax(0,1fr)}
 .eq{display:flex;align-items:flex-end;gap:2px;height:13px}
 .eq b{width:3px;height:100%;border-radius:2px;background:#fff;transform-origin:bottom;animation:eq 1s ease-in-out infinite}

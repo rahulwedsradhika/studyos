@@ -5,9 +5,10 @@ import '../styles/lecturePlayer.css';
 import { studentFetch as fetch } from '../services/studentFetch';
 import React, { useState, useEffect } from 'react';
 import { useParams, useLocation } from 'react-router-dom';
-import { BookOpen, FileText, Play } from 'lucide-react';
+import { BookOpen, FileText, Play, VideoOff } from 'lucide-react';
 import VideoPlayer from '../components/VideoPlayer';
 import { saveLectureHistory } from '../services/lectureHistory';
+import movedVideos from '../data/movedVideos.json'; // lectures that only had a Vimeo number, and the same recording on Bunny
 import StudentAppShell from '../components/StudentAppShell';
 import PageContainer from '../components/shell/PageContainer';
 import { LessonSkeleton } from '../components/Skeleton';
@@ -55,7 +56,7 @@ export default function LessonViewPage() {
           setActiveLessonIndex(selected >= 0 ? selected : null);
           if (d.data.videos && d.data.videos.length > 0) {
             setLessons(d.data.videos.map((v, i) => {
-              const bId = v.bunnyID || v.bunny_id || '';
+              const bId = v.bunnyID || v.bunny_id || movedVideos[v._id || v.id] || '';
               return {
                 ...v,
                 _id: v._id || v.id || `v_${i}`,
@@ -98,13 +99,14 @@ export default function LessonViewPage() {
 
   const subjectId = (id && subId) || chapter?.subjectId;
   const chaptersLink = subjectId ? `/chapters/${subjectId}${sthana ? `?sthana=${encodeURIComponent(sthana)}` : ''}` : '/courses';
+  const hasVideo = lesson => Boolean(lesson.videoUrl || lesson.directPlayUrl);
   const lectureName = index => lessons[index]?.title || `Lecture ${index + 1}`;
   // Every lecture shares the chapter's picture, so the list shows numbers instead of repeating it.
   const lectureRows = <div className="fd-list lec-list">{lessons.map((lesson, index) => {
-    const playing = index === activeLessonIndex;
+    const playing = index === activeLessonIndex, ready = hasVideo(lesson);
     return <Row key={lesson._id} index={index} number={index + 1} title={lectureName(index)} current={playing}
-      note={[playing ? 'Playing now' : '', lesson.duration].filter(Boolean).join(' · ')} onClick={() => setActiveLessonIndex(index)}
-      end={<span className={`fd-play${playing ? ' is-on' : ''}`}>{playing ? <i className="eq"><b /><b /><b /></i> : <Play size={15} fill="currentColor" />}</span>} />;
+      note={[!ready ? 'Video not available' : playing ? 'Playing now' : '', lesson.duration].filter(Boolean).join(' · ')} onClick={() => setActiveLessonIndex(index)}
+      end={<span className={`fd-play${playing ? ' is-on' : ''}${ready ? '' : ' is-off'}`}>{!ready ? <VideoOff size={15} /> : playing ? <i className="eq"><b /><b /><b /></i> : <Play size={15} fill="currentColor" />}</span>} />;
   })}</div>;
   const noteRows = list => <div className="fd-list">{list.map(note => <div className="nt" key={note._id || note.id}>
     <div className="nt-top"><span className="fd-icon is-auto is-pdf" aria-hidden="true"><FileText size={20} /></span>

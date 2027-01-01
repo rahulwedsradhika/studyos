@@ -28,3 +28,14 @@ test('saved lists belong to one sign-in and are removed at sign-out', () => {
   clearSaved();
   assert.deepEqual(Object.keys(box), ['ayur_auth_token']);
 });
+
+test('a picture that is only the logo is replaced by a drawn cover', () => {
+  const shapes = JSON.parse(fs.readFileSync(new URL('../src/data/bannerShapes.json', import.meta.url), 'utf8'));
+  const kit = fs.readFileSync(new URL('../src/components/study/StudyKit.jsx', import.meta.url), 'utf8');
+  const lesson = fs.readFileSync(new URL('../src/pages/LessonViewPage.jsx', import.meta.url), 'utf8');
+  assert.ok(Object.values(shapes).filter(shape => shape === 0).length > 50);
+  assert.match(kit, /own\.logo/);
+  assert.match(kit, /<Cover /);
+  assert.match(lesson, /<ChapterHero /);
+  assert.doesNotMatch(lesson, /<PictureCard/);
+});

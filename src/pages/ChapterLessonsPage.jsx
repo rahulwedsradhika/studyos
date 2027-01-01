@@ -91,7 +91,7 @@ export default function ChapterLessonsPage() {
         ) : !selectedSthana ? <>
           {selectedSthanaId && <p role="status">This section is no longer available. Choose another one below.</p>}
           {matchingSthanas.length ? <div className="pc-grid is-small is-tall">{matchingSthanas.map((section, index) => <PictureCard key={sectionId(section)} index={index}
-            img={section.img} fallback={section.chapters?.find(chapter => chapter.img)?.img} title={section.name} meta={`${section.chapters?.length || 0} chapters`} onClick={() => selectSthana(section)} />)}</div>
+            img={section.img} title={section.name} meta={`${section.chapters?.length || 0} chapters`} onClick={() => selectSthana(section)} />)}</div>
             : <Empty icon={BookOpen} title={searchQuery ? 'No section matches your search' : 'No chapters in this subject yet'} />}
         </> : chapters.length === 0 ? (
           <Empty icon={BookOpen} title={searchQuery ? 'No chapter matches your search' : 'No chapters in this section yet'} />

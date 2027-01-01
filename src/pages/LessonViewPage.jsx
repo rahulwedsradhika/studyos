@@ -11,7 +11,8 @@ import { saveLectureHistory } from '../services/lectureHistory';
 import StudentAppShell from '../components/StudentAppShell';
 import PageContainer from '../components/shell/PageContainer';
 import { LessonSkeleton } from '../components/Skeleton';
-import { BackLink, Banner, Empty, PictureCard, SectionHead } from '../components/study/StudyKit';
+import ChapterHero from '../components/study/ChapterHero';
+import { BackLink, Empty, Row, SectionHead } from '../components/study/StudyKit';
 
 export default function LessonViewPage() {
   const { subId, id } = useParams();
@@ -103,11 +104,13 @@ export default function LessonViewPage() {
   const subjectId = (id && subId) || chapter?.subjectId;
   const chaptersLink = subjectId ? `/chapters/${subjectId}${sthana ? `?sthana=${encodeURIComponent(sthana)}` : ''}` : '/courses';
   const lectureName = index => lessons[index]?.title || `Lecture ${index + 1}`;
-  const lectureCards = <div className="pc-grid is-small is-tall">
-    {lessons.map((lesson, index) => <PictureCard key={lesson._id} index={index} img={lesson.thumbnailUrl} fallback={chapter?.img} eyebrow={`Lecture ${index + 1}`}
-      title={lectureName(index)} meta={lesson.duration} current={index === activeLessonIndex}
-      action={index === activeLessonIndex ? 'Playing' : 'Watch'} onClick={() => setActiveLessonIndex(index)} />)}
-  </div>;
+  // Every lecture shares the chapter's picture, so the list shows numbers instead of repeating it.
+  const lectureRows = <div className="fd-list lec-list">{lessons.map((lesson, index) => {
+    const playing = index === activeLessonIndex;
+    return <Row key={lesson._id} index={index} number={index + 1} title={lectureName(index)} current={playing}
+      note={[playing ? 'Playing now' : '', lesson.duration].filter(Boolean).join(' · ')} onClick={() => setActiveLessonIndex(index)}
+      end={<span className={`fd-play${playing ? ' is-on' : ''}`}>{playing ? <i className="eq"><b /><b /><b /></i> : <Play size={15} fill="currentColor" />}</span>} />;
+  })}</div>;
   const noteRows = list => <div className="fd-list">{list.map(note => <div className="nt" key={note._id || note.id}>
     <div className="nt-top"><span className="fd-icon is-auto is-pdf" aria-hidden="true"><FileText size={20} /></span>
       <span className="fd-text"><span className="fd-title">{note.title || 'Chapter notes'}</span>{note.description && <span className="fd-sub">{note.description}</span>}</span></div>
@@ -160,19 +163,11 @@ export default function LessonViewPage() {
             </div>
             {lessons.length > 1 && <aside className="study-playlist" aria-labelledby="lecture-list">
               <SectionHead id="lecture-list" title={`Lectures (${lessons.length})`} />
-              {lectureCards}
+              {lectureRows}
             </aside>}
           </div>
         ) : <>
-          <header className="ch">
-            <div>
-              <h1>{chapter?.name || 'Chapter'}</h1>
-              {(chapter?.desc || chapter?.description) && <p className="devanagari-text">{chapter.desc || chapter.description}</p>}
-              {chapter?.faculty && <p>{chapter.faculty}</p>}
-            </div>
-          </header>
-          {/* The lecture cards carry the banner; show it on its own where there are no cards. */}
-          {(activeTab === 'notes' || !lessons.length) && chapter?.img && <div className="chapter-banner"><Banner img={chapter.img} title={chapter.name} /></div>}
+          <ChapterHero chapter={chapter} lectures={lessons.length} notes={notes.length} />
           <div className="plx-seg" role="tablist" aria-label="Chapter learning sections">
             {[['lessons', 'Lectures', Play, lessons.length], ['notes', 'Notes', FileText, notes.length]].map(([key, label, Icon, count]) =>
               <button key={key} type="button" role="tab" aria-selected={activeTab === key} onClick={() => setActiveTab(key)}>
@@ -180,7 +175,7 @@ export default function LessonViewPage() {
               </button>)}
           </div>
           {activeTab === 'lessons'
-            ? lessons.length ? lectureCards : <Empty icon={Play} title="No lectures in this chapter yet" />
+            ? lessons.length ? lectureRows : <Empty icon={Play} title="No lectures in this chapter yet" />
             : notes.length ? noteRows(notes) : <Empty icon={FileText} title="No notes in this chapter yet" />}
         </>}
       </PageContainer>

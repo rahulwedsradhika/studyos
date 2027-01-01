@@ -11,10 +11,11 @@ test('notes are view only: no download, no new tab, no file link', () => {
   assert.match(read('src/styles/noteReader.css'), /@media print\{html\.nr-open body\{display:none/);
 });
 
-test('PDF links on this site are closed before the picture rule, and the reader files exist', () => {
-  const { redirects } = JSON.parse(read('vercel.json')), rule = new RegExp('^' + redirects[0].source + '$');
-  assert.match('/upload/1_Su Su 1.pdf', rule);
-  assert.match('/upload/folder/a.PDF', rule);
-  assert.doesNotMatch('/upload/banner.jpg', rule);
+test('only pictures pass through /upload, never PDFs however the link is written; the reader files exist', () => {
+  const config = JSON.parse(read('vercel.json')), rules = config.rewrites.filter(rule => rule.source.startsWith('/upload'));
+  assert.equal(rules.length, 1);
+  const rule = new RegExp('^' + rules[0].source.replace(':file', '') + '$');
+  for (const name of ['a.jpg', 'a.JPG', 'a b.png', 'a.jpeg', 'a.jfif']) assert.match('/upload/' + name, rule);
+  for (const name of ['a.pdf', 'a.PDF', 'a%2Epdf', 'a.%70df', 'a']) assert.doesNotMatch('/upload/' + name, rule);
   for (const name of ['cmaps', 'standard_fonts', 'wasm']) assert.ok(existsSync(new URL('../public/pdfjs/' + name, import.meta.url)), name);
 });

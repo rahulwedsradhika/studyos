@@ -3,13 +3,6 @@
   "version": 2,
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "redirects": [
-    {
-      "source": "/upload/(.*\\.[pP][dD][fF])",
-      "destination": "/",
-      "permanent": false
-    }
-  ],
   "headers": [
     {
       "source": "/assets/:file([^/]+-[A-Za-z0-9_-]{8}\\.(?:js|css))",
@@ -54,8 +47,8 @@
       "destination": "https://api.ayurvedasidhi.com/pratyaksh/api/:path*"
     },
     {
-      "source": "/upload/:path*",
-      "destination": "https://portal.pratyakshayurveda.in/upload/:path*"
+      "source": "/upload/:file(.*\\.(?:[jJ][pP][eE]?[gG]|[jJ][fF][iI][fF]|[pP][nN][gG]|[wW][eE][bB][pP]|[gG][iI][fF]|[aA][vV][iI][fF]))",
+      "destination": "https://portal.pratyakshayurveda.in/upload/:file"
     },
     {
       "source": "/ayurscholar/:path*",

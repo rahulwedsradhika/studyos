@@ -85,7 +85,6 @@ export default function AdminLoginPage() {
   return <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: '32px 18px', background: 'radial-gradient(circle at 50% 0%, #fff8ef 0, var(--admin-bg-base) 48%)' }}>
     <section style={{ width: '100%', maxWidth: 470 }}>
       <header style={{ textAlign: 'center', marginBottom: 25 }}>
-        <Link to="/" aria-label="Pratyaksh Ayurveda home"><img src="/assets/website-assets/img/logo.svg" alt="Pratyaksh Ayurveda" style={{ height: 48, maxWidth: '100%', objectFit: 'contain', marginBottom: 22 }} /></Link>
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}><span style={{ display: 'inline-flex', gap: 8, alignItems: 'center', color: '#2042b5', border: '1px solid #c8d5ff', background: '#f2f5ff', borderRadius: 99, padding: '7px 13px', fontSize: 12, fontWeight: 750, letterSpacing: '.05em' }}><ShieldCheck size={15} /> ADMINISTRATOR PORTAL</span></div>
         <h1 style={{ margin: '0 0 8px', fontSize: 'clamp(1.6rem, 6vw, 2rem)', color: 'var(--admin-text-primary)', fontWeight: 800 }}>Secure sign in</h1>
         <p style={{ margin: 0, color: 'var(--admin-text-secondary)', lineHeight: 1.55 }}>Authorized administrators only. Sign in with your invited Gmail account.</p>

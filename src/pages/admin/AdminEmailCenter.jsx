@@ -89,7 +89,7 @@ export default function AdminEmailCenter() {
   // Toast / Global Notification
   const [toastMessage, setToastMessage] = useState(null);
   const senderEmail = smtpSettings?.fromEmail || overviewData?.smtpStatus?.senderEmail || 'Not configured';
-  const senderName = smtpSettings?.fromName || overviewData?.smtpStatus?.senderName || 'Pratyaksh Ayurveda';
+  const senderName = smtpSettings?.fromName || overviewData?.smtpStatus?.senderName || 'Not configured';
   const smtpHost = smtpSettings?.host || overviewData?.smtpStatus?.host || 'Not configured';
   const smtpPort = smtpSettings?.port || overviewData?.smtpStatus?.port || '';
   const previewValues = { ...composeVariables, ...(templates.find(t => t.template_key === composeTemplateKey)?.system_variables || {}) };
@@ -678,7 +678,7 @@ export default function AdminEmailCenter() {
                     Email Center Overview
                   </h1>
                   <p style={{ fontSize: '0.86rem', color: 'var(--admin-text-secondary)', margin: '0.25rem 0 0' }}>
-                    Authoritative Hostinger SMTP management for Pratyaksh Ayurveda communications &amp; student notifications.
+                    Authoritative Hostinger SMTP management for communications &amp; student notifications.
                   </p>
                 </div>
 
@@ -1353,7 +1353,7 @@ export default function AdminEmailCenter() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.75rem' }}>
                 <div>
                   <h1 style={{ fontSize: '1.45rem', fontWeight: 700, color: 'var(--admin-text-primary)', margin: 0 }}>
-                    Pratyaksh Ayurveda Email Templates
+                    Email Templates
                   </h1>
                   <p style={{ fontSize: '0.84rem', color: 'var(--admin-text-secondary)', margin: '0.2rem 0 0' }}>
                     {templates.length} branded templates with secure variables and mobile, desktop and plain-text previews.
@@ -1565,7 +1565,7 @@ export default function AdminEmailCenter() {
                       type="text"
                       readOnly
                       className="admin-form-input"
-                      value={smtpSettings?.fromName || 'Pratyaksh Ayurveda'}
+                      value={smtpSettings?.fromName || 'Not configured'}
                       style={{ backgroundColor: 'var(--admin-bg-base)' }}
                     />
                   </div>
@@ -1610,7 +1610,7 @@ export default function AdminEmailCenter() {
                     SMTP_SECURE=true<br />
                     SMTP_USER=noreply@ayurvedasidhi.com<br />
                     SMTP_PASSWORD=YOUR_PRIVATE_HOSTINGER_PASSWORD_HERE<br />
-                    SMTP_FROM_NAME=Pratyaksh Ayurveda<br />
+                    SMTP_FROM_NAME=YOUR_SENDER_NAME<br />
                     SMTP_FROM_EMAIL=noreply@ayurvedasidhi.com
                   </code>
                 </div>
@@ -1747,7 +1747,7 @@ export default function AdminEmailCenter() {
                   type="text"
                   readOnly
                   className="admin-form-input"
-                  value="Pratyaksh Ayurveda SMTP Configuration Test"
+                  value="SMTP Configuration Test"
                   style={{ backgroundColor: 'var(--admin-bg-base)' }}
                 />
               </div>

@@ -3,7 +3,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { resolveApiUrl } from '../services/apiBase';
 import { 
-  ArrowLeft, 
   ArrowRight, 
   Lock, 
   Mail, 
@@ -297,12 +296,7 @@ export default function LoginPage() {
   return (
     <div className="v3-public-root auth-form-page" style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', background: 'transparent' }}>
       {/* Mini Header */}
-      <header style={{ padding: '1.25rem 2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-subtle)', background: 'var(--bg-surface)' }}>
-        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', textDecoration: 'none', color: 'var(--text-primary)', fontSize: '0.86rem', fontWeight: 500 }}>
-          <ArrowLeft size={16} />
-          <span>Back to Homepage</span>
-        </Link>
-
+      <header style={{ padding: '1.25rem 2rem', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', borderBottom: '1px solid var(--border-subtle)', background: 'var(--bg-surface)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
           <button
             type="button"
@@ -318,21 +312,13 @@ export default function LoginPage() {
       {/* Main Content Area */}
       <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2.5rem 1.5rem' }}>
         <div className="auth-form-card" style={{ width: '100%', maxWidth: '440px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: '18px', padding: '2.25rem 2rem', boxShadow: '0 16px 40px rgba(33, 31, 28, 0.06)' }}>
-          {/* Logo & Headline */}
+          {/* Headline */}
           <div style={{ textAlign: 'center', marginBottom: '1.75rem' }}>
-            <Link to="/" style={{ display: 'inline-block', marginBottom: '1.25rem', textDecoration: 'none' }} title="Return to Homepage">
-              <img
-                src="/assets/website-assets/img/logo.svg"
-                alt="Pratyaksh Ayurveda"
-                style={{ height: '42px', width: 'auto', maxWidth: '270px', objectFit: 'contain', margin: '0 auto', display: 'block' }}
-                onError={(e) => { e.target.onerror = null; e.target.src = '/assets/images/logo-dark-text.png'; }}
-              />
-            </Link>
             <h1 style={{ fontSize: '1.45rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.35rem' }}>
-              Student Classroom Sign In
+              Student Sign In
             </h1>
             <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-              Access AIAPGET video lectures, samhita notes, and mock tests
+              Sign in to your account to continue
             </p>
           </div>
 
@@ -451,7 +437,7 @@ export default function LoginPage() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="scholar@pratyakshayurveda.com"
+                    placeholder="you@example.com"
                     style={{
                       width: '100%',
                       padding: '0.65rem 0.75rem 0.65rem 2.4rem',
@@ -544,7 +530,7 @@ export default function LoginPage() {
                       disabled={otpSent}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="scholar@pratyakshayurveda.com"
+                      placeholder="you@example.com"
                       style={{
                         width: '100%',
                         padding: '0.65rem 0.75rem 0.65rem 2.4rem',
@@ -634,14 +620,6 @@ export default function LoginPage() {
               )}
             </div>
           )}
-
-          {/* Footer Navigation */}
-          <div style={{ marginTop: '1.75rem', textAlign: 'center', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-            Not enrolled yet?{' '}
-            <Link to="/onboarding" style={{ color: 'var(--brand-terracotta)', fontWeight: 600, textDecoration: 'none' }}>
-              Choose a Membership Plan
-            </Link>
-          </div>
         </div>
       </div>
     </div>

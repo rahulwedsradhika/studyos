@@ -1,4 +1,4 @@
-const CACHE = 'pratyaksh-public-offline-v2';
+const CACHE = 'pratyaksh-public-offline-v3';
 const PUBLIC_FILES = ['/offline.html', '/pwa/icon-192.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(PUBLIC_FILES.map(url => new Request(url, { credentials: 'omit', cache: 'reload' })))).then(() => self.skipWaiting()));

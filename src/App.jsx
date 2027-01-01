@@ -3,12 +3,11 @@ const AdminLiveClassesPage = lazy(() => import('./pages/admin/AdminLiveClassesPa
 import React, { useEffect, lazy, Suspense } from 'react';
 import { HashRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { AdminAuthProvider } from './context/AdminAuthContext';
 import Toast from './components/Toast';
 
-// Public Experience & Auth Pages (V3 Warm Editorial)
-import PublicHomePage from './pages/PublicHomePage';
+// Auth pages (there is no public home page; "/" opens sign-in)
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const OnboardingPage = lazy(() => import('./pages/OnboardingPage'));
@@ -67,6 +66,12 @@ function ScrollToTop() {
   return null;
 }
 
+function StartRoute() {
+  const { user, loading } = useAuth();
+  if (loading) return <div role="status" style={{ padding: '3rem 1.5rem', textAlign: 'center', color: 'var(--text-primary)' }}>Opening your page…</div>;
+  return <Navigate to={user ? '/app' : '/login'} replace />;
+}
+
 class RouteErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
@@ -111,10 +116,10 @@ export default function App() {
               <Suspense fallback={<div role="status" style={{padding: '3rem 1.5rem', textAlign: 'center', color: 'var(--text-primary)'}}>Opening your page…</div>}>
               <Routes>
                 {/* ==========================================================
-                    1. PUBLIC WEBSITE & AUTH EXPERIENCES (V3 WARM EDITORIAL)
+                    1. SIGN-IN & ACCOUNT ACCESS
                     ========================================================== */}
-                <Route path="/" element={<PublicHomePage />} />
-                <Route path="/pricing" element={<PublicHomePage />} />
+                <Route path="/" element={<StartRoute />} />
+                <Route path="/pricing" element={<StartRoute />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/payment-status" element={<PaymentStatusPage />} />
                 <Route path="/register" element={<EnrollmentGate><RegisterPage /></EnrollmentGate>} />
@@ -237,7 +242,7 @@ export default function App() {
                 <Route path="/admin/settings/auth" element={<Navigate to="/admin/auth/google" replace />} />
                 <Route path="/admin/google-login" element={<Navigate to="/admin/auth/google" replace />} />
 
-                {/* Fallback to Public Homepage */}
+                {/* Unknown addresses go to the start route */}
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
               </Suspense>

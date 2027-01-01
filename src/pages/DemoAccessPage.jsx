@@ -48,10 +48,6 @@ export default function DemoAccessPage() {
             </h2>
             <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>{error}</p>
             <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-              <Link to="/pricing" className="editorial-btn editorial-btn-primary">
-                <span>View Membership Plans</span>
-                <ArrowRight size={15} />
-              </Link>
               <Link to="/login" className="editorial-btn editorial-btn-secondary">
                 Sign In
               </Link>
@@ -64,7 +60,7 @@ export default function DemoAccessPage() {
               Opening Classroom Demo...
             </h2>
             <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', margin: 0 }}>
-              Preparing your temporary preview access to Pratyaksh Ayurveda.
+              Preparing your temporary preview access.
             </p>
           </>
         )}

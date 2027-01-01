@@ -58,14 +58,6 @@ export default function ForgotPasswordPage() {
       <main style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem 1.5rem' }}>
         <div style={{ width: '100%', maxWidth: '420px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: '18px', padding: '2.5rem 2rem', boxShadow: '0 16px 40px rgba(33, 31, 28, 0.06)' }}>
           <div style={{ textAlign: 'center', marginBottom: '1.75rem' }}>
-            <Link to="/">
-              <img
-                src="/assets/website-assets/img/logo.svg"
-                alt="Pratyaksh Ayurveda"
-                style={{ height: '30px', marginBottom: '1rem' }}
-                onError={(e) => { e.target.onerror = null; e.target.src = '/assets/images/logo-dark-text.png'; }}
-              />
-            </Link>
             <h1 style={{ fontSize: '1.45rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.35rem' }}>
               Reset Password
             </h1>
@@ -119,7 +111,7 @@ export default function ForgotPasswordPage() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="scholar@pratyakshayurveda.com"
+                    placeholder="you@example.com"
                     style={{ width: '100%', padding: '0.65rem 0.75rem 0.65rem 2.4rem', borderRadius: '8px', border: '1px solid var(--border-subtle)', background: 'var(--bg-card)', color: 'var(--text-primary)', fontSize: '0.88rem' }}
                   />
                 </div>

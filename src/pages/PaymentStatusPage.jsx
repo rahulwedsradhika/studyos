@@ -108,7 +108,6 @@ export default function PaymentStatusPage() {
   const title = order?.status==='sandbox_verified'?'Test payment verified':data?.suspended ? 'Account requires review' : failed ? 'Payment unsuccessful' : completed ? 'Membership requires review' : order ? 'Payment confirmation pending' : 'Membership payment required';
   return <main className="v3-public-root recovery-page editorial-auth-page">
     <section className="editorial-auth-container">
-      <header className="editorial-auth-header"><Link to="/"><img src="/assets/website-assets/img/logo.svg" alt="Pratyaksh Ayurveda" style={{ height: 40 }} /></Link></header>
       <div className="editorial-auth-card">
         <div className="editorial-auth-card-title">
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16, color: failed ? '#c24136' : '#b77918' }}>{failed ? <ShieldAlert size={32} /> : <Clock size={32} />}</div>
@@ -154,8 +153,6 @@ export default function PaymentStatusPage() {
         {error && <p role="alert" style={{ color: '#c24136' }}>{error}</p>}
         <div style={{ display: 'grid', gap: 12 }}>
           <button className="editorial-btn" onClick={refresh} disabled={busy}><RefreshCw size={16} />{busy ? 'Checking…' : 'Refresh payment status'}</button>
-          {(data?.helplines || [{ phone: '+918795776006', display: '+91 8795776006' }]).map(line => <a key={line.phone} className="editorial-btn" href={`tel:${line.phone}`} style={{ background: 'var(--bg-card)', color: 'var(--text-primary)', border: '1px solid var(--border-subtle)' }}><Phone size={16} /> Helpline: {line.display}</a>)}
-          <a href="https://wa.me/918795776006" target="_blank" rel="noopener noreferrer" className="editorial-auth-link" style={{ textAlign: 'center' }}>Contact support on WhatsApp</a>
         </div>
         <div className="editorial-auth-footer"><button onClick={async () => { await logout(); navigate('/login', { replace: true }); }} style={{ border: 0, background: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}>Sign out</button></div>
       </div>

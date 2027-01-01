@@ -108,8 +108,7 @@ export default function AdminProtectedLayout({ children, title = 'Administration
     return (
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--admin-bg-base)' }}>
         <div style={{ textAlign: 'center' }}>
-          <div className="admin-brand-icon" style={{ width: 48, height: 48, fontSize: '1.4rem', margin: '0 auto 1rem' }}>P</div>
-          <div style={{ fontSize: '0.9rem', color: 'var(--admin-text-secondary)', fontWeight: 600 }}>Loading Pratyaksh Administration...</div>
+          <div style={{ fontSize: '0.9rem', color: 'var(--admin-text-secondary)', fontWeight: 600 }}>Loading administration…</div>
         </div>
       </div>
     );
@@ -149,16 +148,10 @@ export default function AdminProtectedLayout({ children, title = 'Administration
       <aside className={`admin-sidebar ${sidebarCollapsed ? 'collapsed' : ''} ${mobileMenuOpen ? 'mobile-open' : ''}`}>
         {/* Brand Header */}
         <div className="admin-sidebar-header">
-          <Link to="/admin" className="admin-sidebar-brand" title="Pratyaksh Administration">
-            <img 
-              src="/assets/website-assets/img/logo-round.svg" 
-              alt="Pratyaksh Ayurved Logo" 
-              className="admin-brand-logo-img" 
-            />
+          <Link to="/admin" className="admin-sidebar-brand" title="Administration">
             {!sidebarCollapsed && (
               <div className="admin-brand-text">
-                <span className="admin-brand-name">Pratyaksh Ayurved</span>
-                <span className="admin-brand-subtitle">Administration</span>
+                <span className="admin-brand-name">Administration</span>
               </div>
             )}
           </Link>
@@ -282,8 +275,6 @@ export default function AdminProtectedLayout({ children, title = 'Administration
                     {adminUser?.role?.replace('_', ' ')}
                   </span>
                   {!sidebarCollapsed && <span style={{ fontSize: '0.66rem', color: 'var(--admin-text-muted)', overflow: 'hidden', textOverflow: 'ellipsis' }}>{adminUser?.email}</span>}
-                  {!sidebarCollapsed && adminUser?.phone && <span style={{ fontSize: '0.66rem', color: 'var(--admin-text-muted)' }}>{adminUser.phone}</span>}
-                  {!sidebarCollapsed && adminUser?.address && <span title={adminUser.address} style={{ fontSize: '0.64rem', color: 'var(--admin-text-muted)', maxWidth: 155, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{adminUser.address}</span>}
                 </div>
               )}
             </div>

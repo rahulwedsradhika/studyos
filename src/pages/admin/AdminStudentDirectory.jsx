@@ -245,7 +245,7 @@ export default function AdminStudentDirectory() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `pratyaksh_students_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute('download', `students_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

@@ -101,14 +101,6 @@ export default function ResetPasswordPage() {
       <div className="editorial-auth-container">
         {/* Header Branding */}
         <div className="editorial-auth-header">
-          <Link to="/" className="editorial-auth-logo" title="Return to Homepage">
-            <img
-              src="/assets/website-assets/img/logo.svg"
-              alt="Pratyaksh Ayurveda"
-              style={{ height: '38px', width: 'auto', maxWidth: '260px', objectFit: 'contain', display: 'block', margin: '0 auto' }}
-              onError={(e) => { e.target.onerror = null; e.target.src = '/assets/images/logo-dark-text.png'; }}
-            />
-          </Link>
           <div className="editorial-badge" style={{ marginTop: '0.75rem' }}>
             <span className="editorial-badge-dot" />
             Secure account recovery

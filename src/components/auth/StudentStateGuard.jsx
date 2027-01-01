@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, Navigate, useNavigate, useLocation } from 'react-router-dom';
-import { Lock, ArrowRight, ShieldAlert, Sparkles, RefreshCw, Home, Phone, MessageCircle } from 'lucide-react';
+import { Lock, ArrowRight, ShieldAlert, Sparkles, RefreshCw } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 export default function StudentStateGuard({ children, allowExpired = false }) {
@@ -19,8 +19,10 @@ export default function StudentStateGuard({ children, allowExpired = false }) {
     );
   }
 
-  // 1. Anonymous Visitor -> Gated Access Screen
-  if (studentState === 'anonymous' || !user) {
+  // 1. Anonymous visitor -> straight to sign-in, then back to this page
+  if (!user) return <Navigate to="/login" replace state={{ from: `${location.pathname}${location.search}` }} />;
+
+  if (studentState === 'anonymous') {
     return (
       <div style={{ minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem 1rem', backgroundColor: 'var(--bg-canvas)' }}>
         <div style={{ maxWidth: '460px', width: '100%', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: '18px', padding: '2.5rem 2rem', textAlign: 'center', boxShadow: '0 16px 40px rgba(0, 0, 0, 0.06)' }}>
@@ -33,7 +35,7 @@ export default function StudentStateGuard({ children, allowExpired = false }) {
           </h2>
 
           <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: '1.6', marginBottom: '1.75rem' }}>
-            This learning module is reserved for registered Pratyaksh Ayurveda scholars. 
+            This learning module is reserved for registered students. 
             Please sign in to your student account or activate a membership to access the full curriculum.
           </p>
 
@@ -45,11 +47,6 @@ export default function StudentStateGuard({ children, allowExpired = false }) {
 
             <Link to="/onboarding" className="v3-btn-secondary" style={{ width: '100%', padding: '0.65rem', textDecoration: 'none', justifyContent: 'center' }}>
               <span>Get Membership / Register</span>
-            </Link>
-
-            <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', color: 'var(--text-muted)', fontSize: '0.82rem', textDecoration: 'none', marginTop: '0.5rem' }}>
-              <Home size={14} />
-              <span>Return to Public Homepage</span>
             </Link>
           </div>
         </div>
@@ -129,7 +126,7 @@ export default function StudentStateGuard({ children, allowExpired = false }) {
           </h2>
 
           <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', lineHeight: '1.6', marginBottom: '1.5rem' }}>
-            Your Pratyaksh Ayurveda membership has expired. <strong>Your learning notes, saved questions, test results, and bookmarks are 100% safely preserved.</strong> Renew today to resume full video lectures and practice exams.
+            Your membership has expired. <strong>Your learning notes, saved questions, test results, and bookmarks are 100% safely preserved.</strong> Renew today to resume full video lectures and practice exams.
           </p>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
@@ -137,16 +134,6 @@ export default function StudentStateGuard({ children, allowExpired = false }) {
               <span>Renew Membership Plan</span>
               <ArrowRight size={15} />
             </Link>
-
-            <a
-              href="https://wa.me/918795776006?text=Hello%20Pratyaksh%20Ayurveda,%20I%20would%20like%20to%20renew%20my%20student%20membership"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.45rem', color: '#25D366', fontSize: '0.84rem', fontWeight: 600, textDecoration: 'none', padding: '0.5rem' }}
-            >
-              <MessageCircle size={15} />
-              <span>Contact Admissions Helpline (+91 8795776006)</span>
-            </a>
           </div>
         </div>
       </div>
@@ -162,7 +149,7 @@ export default function StudentStateGuard({ children, allowExpired = false }) {
             Account Under Administrative Review
           </h2>
           <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', lineHeight: '1.6', marginBottom: '1.25rem' }}>
-            Please contact the administration office at +91 8795776006 to resolve your account status.
+            Please contact your administrator to resolve your account status.
           </p>
         </div>
       </div>

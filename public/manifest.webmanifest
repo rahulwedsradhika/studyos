@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Pratyaksh Ayurveda",
-  "short_name": "Pratyaksh",
-  "description": "Your Ayurveda classroom: lectures, notes, tests and study progress.",
+  "name": "Student Portal",
+  "short_name": "Student Portal",
+  "description": "Your classroom: lectures, notes, tests and study progress.",
   "lang": "en-IN",
   "start_url": "/#/app",
   "scope": "/",

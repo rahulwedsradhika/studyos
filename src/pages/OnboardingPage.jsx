@@ -546,14 +546,7 @@ export default function OnboardingPage() {
     <div className="v3-public-root auth-form-page" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       {/* Top Header */}
       <header style={{ padding: '1.25rem 2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-subtle)', background: 'var(--bg-surface)' }}>
-        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', textDecoration: 'none' }}>
-          <img
-            src="/assets/website-assets/img/logo.svg"
-            alt="Pratyaksh Ayurveda"
-            style={{ height: '30px' }}
-            onError={(e) => { e.target.onerror = null; e.target.src = '/assets/images/logo-dark-text.png'; }}
-          />
-        </Link>
+        <span aria-hidden="true" />
 
         {/* 4-Step Progress Indicator */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }} className="d-none d-md-flex">
@@ -593,18 +586,6 @@ export default function OnboardingPage() {
       {/* Main Container */}
       <main style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2.5rem 1rem' }}>
         <div className={step===4?'auth-form-card onboarding-checkout-shell':'auth-form-card'} style={{ maxWidth: step === 4 ? '1080px' : step === 1 ? '980px' : '520px', width: '100%', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: '20px', padding: '2.5rem 2rem', boxShadow: '0 16px 44px rgba(33, 31, 28, 0.06)' }}>
-
-          {/* Complete Logo for Membership Funnel */}
-          <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-            <Link to="/" style={{ display: 'inline-block', textDecoration: 'none' }} title="Return to Homepage">
-              <img
-                src="/assets/website-assets/img/logo.svg"
-                alt="Pratyaksh Ayurveda"
-                style={{ height: '38px', width: 'auto', maxWidth: '260px', objectFit: 'contain', margin: '0 auto', display: 'block' }}
-                onError={(e) => { e.target.onerror = null; e.target.src = '/assets/images/logo-dark-text.png'; }}
-              />
-            </Link>
-          </div>
 
           {/* ==========================================================
               STEP 1: CHOOSE MEMBERSHIP PLAN
@@ -684,9 +665,9 @@ export default function OnboardingPage() {
               )}
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '1.5rem', borderTop: '1px solid var(--border-subtle)' }}>
-                <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--text-muted)', textDecoration: 'none', fontSize: '0.86rem' }}>
+                <Link to="/login" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--text-muted)', textDecoration: 'none', fontSize: '0.86rem' }}>
                   <ArrowLeft size={15} />
-                  <span>Return to Homepage</span>
+                  <span>Back to Sign In</span>
                 </Link>
 
                 <button

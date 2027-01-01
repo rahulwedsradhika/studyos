@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ChevronRight, Search, X } from 'lucide-react';
-import { resolveAssetUrl } from '../../services/apiBase';
+import { bannerSources } from '../../services/banners';
 import '../../styles/studyKit.css';
 
 export const Dot = () => <span className="page-heading-dot" aria-hidden="true" />;
@@ -27,16 +27,17 @@ export function SectionHead({ id, title, link, action }) {
 /** The banner has writing on it, so the frame takes the picture's own shape and nothing is cut. Very tall or very
  *  wide pictures are shown whole on a blurred copy of themselves. When `img` is missing or broken
  *  `fallback` is used (the chapter's or series' own banner), then a plain cover with the title. */
-export function Banner({ img, fallback, title }) {
+export function Banner({ img, fallback, title, first = false }) {
   const [failed, setFailed] = useState([]);
   const [shape, setShape] = useState(null);
-  const source = [img, fallback].map(value => resolveAssetUrl(value)).find(value => value && !failed.includes(value));
+  const choices = [img, fallback].map(bannerSources).flatMap(({ urls, shape }) => urls.map(url => ({ url, ratio: shape })));
+  const choice = choices.find(({ url }) => !failed.includes(url)), source = choice?.url;
   if (source) {
-    const ratio = shape?.source === source ? shape.ratio : 0;
+    const loaded = shape?.source === source, ratio = choice.ratio || (loaded ? shape.ratio : 0);
     const odd = ratio > 0 && (ratio < 1.2 || ratio > 2);
-    return <div className="cb" style={ratio ? { aspectRatio: Math.min(2, Math.max(1.2, ratio)) } : undefined}>
+    return <div className={`cb${loaded ? '' : ' is-waiting'}`} style={ratio ? { aspectRatio: Math.min(2, Math.max(1.2, ratio)) } : undefined}>
       {odd && <img className="cb-blur" src={source} alt="" aria-hidden="true" />}
-      <img className={odd ? 'is-whole' : undefined} src={source} alt="" loading="lazy" decoding="async"
+      <img className={odd ? 'is-whole' : undefined} src={source} alt="" loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : undefined} decoding="async"
         onLoad={event => { const { naturalWidth: w, naturalHeight: h } = event.currentTarget; if (h) setShape({ source, ratio: w / h }); }}
         onError={() => setFailed(list => [...list, source])} />
     </div>;
@@ -50,7 +51,7 @@ export function Banner({ img, fallback, title }) {
 /** The whole card is one link. */
 export function PictureCard({ to, onClick, img, fallback, eyebrow, title, note, meta, action = 'Open', current = false, index = 0 }) {
   return <article className={`cc ap-rise${current ? ' is-current' : ''}`} aria-current={current ? 'true' : undefined} style={{ '--i': Math.min(index, 8) }}>
-    <Banner img={img} fallback={fallback} title={title} />
+    <Banner img={img} fallback={fallback} title={title} first={index < 2} />
     <div className="cc-body">
       {eyebrow && <p className="cc-eyebrow">{eyebrow}</p>}
       <h3 className="cc-title">{to ? <Link to={to} className="cc-link">{title}</Link> : <button type="button" className="cc-link" onClick={onClick}>{title}</button>}</h3>

@@ -12,7 +12,7 @@ export default function Toast() {
       className="position-fixed bottom-0 start-50 translate-middle-x mb-4 p-3 z-3"
       style={{ minWidth: '320px', zIndex: 9999 }}
     >
-      <div className={`toast show align-items-center text-white ${bgClass} border-0 shadow-lg`}>
+      <div className={`prep-toast${toast.type === 'error' ? ' is-error' : ''} toast show align-items-center text-white ${bgClass} border-0 shadow-lg`}>
         <div className="d-flex">
           <div className="toast-body fw-semibold d-flex align-items-center gap-2">
             <i className={`fa-solid ${toast.type === 'error' ? 'fa-triangle-exclamation' : 'fa-circle-check'}`}></i>

@@ -17,11 +17,9 @@ export default function CoursesPage() {
   const loadCourses = () => {
     setLoading(true);
     setLoadError('');
-    Promise.all([
-      fetch('/api/category/active').then(r => r.json()).catch(() => ({ status: false })),
-      fetch('/api/course').then(r => r.json()).catch(() => ({ status: false }))
-    ]).then(([catRes, courseRes]) => {
-      if (catRes.status && Array.isArray(catRes.data)) setCategories(catRes.data);
+    // The courses never wait for the category buttons.
+    fetch('/api/category/active').then(r => r.json()).then(catRes => { if (catRes.status && Array.isArray(catRes.data)) setCategories(catRes.data); }).catch(() => {});
+    fetch('/api/course').then(r => r.json()).catch(() => ({ status: false })).then(courseRes => {
       if (courseRes.status && Array.isArray(courseRes.data)) setCourses(courseRes.data);
       else setLoadError('Courses could not be loaded right now.');
     }).finally(() => setLoading(false));

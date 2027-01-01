@@ -18,6 +18,10 @@
     // Right colours from the first moment, before the app has loaded.
     (function(){try{var t=localStorage.getItem("ayur_theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);if(localStorage.getItem("ayur_pref_reduce_motion")==="true")document.documentElement.setAttribute("data-reduce-motion","true")}catch(e){}})();
   </script>
+  <script>
+    // A signed-in student needs the classroom styles: fetch them together with the app, not after it.
+    (function(){try{if(!localStorage.getItem("ayur_auth_token")&&!localStorage.getItem("ayur_admin_token"))return;["/assets/website-assets/css/style.css","/assets/css/style.css","/assets/css/skin_color.css","/assets/icons/themify-icons/themify-icons.css","/assets/icons/glyphicons/glyphicon.css","/assets/icons/Ionicons/css/ionicons.css","/assets/icons/iconsmind/style.css"].forEach(function(href){var l=document.createElement("link");l.rel="preload";l.as="style";l.href=href;document.head.appendChild(l)})}catch(e){}})();
+  </script>
   <style>
     html{--ld-bg:#f8f7f4;--ld-page:#fffefc;--ld-line:#d9d3ca;--ld-cover:#2344c5;--ld-ink:#37322e;background:var(--ld-bg)}
     html[data-theme="dark"]{--ld-bg:#151617;--ld-page:#eceae6;--ld-line:#bdb7ae;--ld-cover:#3b63f0;--ld-ink:#f0ece6}

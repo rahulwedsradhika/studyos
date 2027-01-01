@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 
+import { playAppSound } from '../services/appSounds';
+
 const ThemeContext = createContext();
 
 export function ThemeProvider({ children }) {
@@ -73,12 +75,14 @@ export function ThemeProvider({ children }) {
   }, [theme, resolvedTheme]);
 
   const setTheme = (newTheme) => {
+    if (newTheme !== theme) playAppSound((newTheme === 'system' ? systemDark : newTheme === 'dark') ? 'off' : 'on');
     if (newTheme === 'light' || newTheme === 'dark' || newTheme === 'system') {
       setThemeState(newTheme);
     }
   };
 
   const toggleTheme = () => {
+    playAppSound(resolvedTheme === 'dark' ? 'on' : 'off');
     setThemeState(prev => {
       const current = prev === 'system' ? (systemDark ? 'dark' : 'light') : prev;
       const next = current === 'light' ? 'dark' : 'light';

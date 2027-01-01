@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 const theme = readFileSync(new URL('../src/styles/theme.css', import.meta.url), 'utf8');
 const legacy = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
 const nav = readFileSync(new URL('../src/components/shell/MobileBottomNavigation.jsx', import.meta.url), 'utf8');
-const drawer = readFileSync(new URL('../src/components/shell/MoreSheet.jsx', import.meta.url), 'utf8');
+const drawer = readFileSync(new URL('../src/components/shell/MenuDrawer.jsx', import.meta.url), 'utf8');
+const sections = readFileSync(new URL('../src/components/shell/navSections.js', import.meta.url), 'utf8');
 const light = theme.slice(theme.indexOf(':root,\n[data-theme="light"]'), theme.indexOf('[data-theme="dark"]'));
 const dark = theme.slice(theme.indexOf('[data-theme="dark"]'), theme.indexOf('2. RESPONSIVE DIMENSION TOKENS'));
 
@@ -51,16 +52,16 @@ test('legacy stylesheet never overwrites the accessible semantic muted color', (
   assert.equal(/^\s*--text-muted:\s*#[0-9a-fA-F]{3,6}/m.test(legacy), false);
 });
 
-test('mobile dock is five destinations and includes safe-area spacing and visible focus', () => {
-  assert.equal((nav.match(/label: '(Home|Courses|Tests|Live)'/g)||[]).length,4);
-  assert.ok(nav.includes('>More</span>'));
+test('mobile dock is four destinations and includes safe-area spacing and visible focus', () => {
+  assert.equal((sections.match(/label: '(Home|Courses|Tests|Live)'/g)||[]).length,4);
+  assert.ok(nav.includes('MAIN_LINKS.map'));
   assert.ok(theme.includes('env(safe-area-inset-bottom'));
   assert.ok(theme.includes('.bottom-nav-btn:focus-visible'));
   assert.ok(theme.includes('min-height: 54px'));
   assert.ok(nav.includes("pathname"));
 });
 
-test('More drawer has a real dialog, Escape close, focus containment and no hidden fake logout', () => {
+test('menu drawer has a real dialog, Escape close, focus containment and no hidden fake logout', () => {
   assert.ok(drawer.includes('aria-modal="true"'));
   assert.ok(drawer.includes("event.key === 'Escape'"));
   assert.ok(drawer.includes("event.key !== 'Tab'"));

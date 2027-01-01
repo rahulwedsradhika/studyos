@@ -1,33 +1,31 @@
 import { isTrustedFirstPartyApiUrl, resolveApiUrl } from './apiBase';
+import { readSaved, writeSaved } from './savedData';
 
+// Lists that change rarely. A saved copy is shown at once and refreshed behind it, so the next visit is up to date.
 const CACHEABLE_CATALOG_PREFIXES = [
   '/api/category/active',
   '/api/course',
   '/api/test-series',
   '/api/student/myTestSeries',
+  '/api/student/mySubjects/',
+  '/api/student/myChapters/',
   '/api/membership/plans'
 ];
 const CATALOG_CACHE_TTL_MS = 30000;
-const LOCAL_STALE_TTL_MS = 5 * 60 * 1000;
-const catalogCache = new Map();
+// The admin edits these lists, so there an old copy may be at most five minutes old.
+const savedFor = () => window.location.hash?.startsWith('#/admin') ? 5 * 60 * 1000 : 24 * 60 * 60 * 1000;
+const catalogCache = new Map(), refreshing = new Set();
+let cacheOwner = null;
 
-function readLocalCatalogCache(key) {
-  try {
-    const raw = localStorage.getItem(`ayur_cat_v1_${key}`);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed.body !== 'string' || !parsed.at) return null;
-    if (Date.now() - parsed.at > LOCAL_STALE_TTL_MS) return null;
-    return parsed;
-  } catch {
-    return null;
-  }
+function remember(key, body, status) {
+  if (catalogCache.size >= 40) catalogCache.delete(catalogCache.keys().next().value);
+  catalogCache.set(key, { body, status, at: Date.now() });
+  writeSaved(key, { body, status, at: Date.now() });
 }
-
-function writeLocalCatalogCache(key, body, status) {
-  try {
-    localStorage.setItem(`ayur_cat_v1_${key}`, JSON.stringify({ body, status, at: Date.now() }));
-  } catch {}
+function recall(key, token) {
+  if (cacheOwner !== token) { catalogCache.clear(); cacheOwner = token; } // another sign-in never sees these lists
+  const saved = catalogCache.get(key) || readSaved(key);
+  return saved?.body && Date.now() - saved.at < savedFor() ? saved : null;
 }
 
 // Send first-party sessions only to this site's API, never to external providers.
@@ -48,19 +46,15 @@ export async function studentFetch(input, options = {}) {
   }
 
   if (isCacheableCatalogGet) {
-    const mem = catalogCache.get(input) || readLocalCatalogCache(input);
+    const mem = recall(input, token);
     if (mem) {
       if (!catalogCache.has(input)) catalogCache.set(input, mem);
-      if (Date.now() - mem.at > CATALOG_CACHE_TTL_MS) {
-        // Stale-while-revalidate silently in background
-        window.fetch(resolvedInput, { ...options, headers }).then((r) => {
-          if (!r.ok) return;
-          r.text().then((body) => {
-            const entry = { body, status: r.status, at: Date.now() };
-            catalogCache.set(input, entry);
-            writeLocalCatalogCache(input, body, r.status);
-          }).catch(() => {});
-        }).catch(() => {});
+      if (Date.now() - mem.at > CATALOG_CACHE_TTL_MS && !refreshing.has(input)) {
+        refreshing.add(input);
+        window.fetch(resolvedInput, { ...options, headers }).then(async r => {
+          if (r.ok) remember(input, await r.text(), r.status);
+          else if ([401, 403, 404].includes(r.status)) { catalogCache.delete(input); writeSaved(input, null); } // no longer allowed or gone
+        }).catch(() => {}).finally(() => refreshing.delete(input));
       }
       return new Response(mem.body, {
         status: mem.status,
@@ -86,9 +80,7 @@ export async function studentFetch(input, options = {}) {
       if (isCacheableCatalogGet && response.ok) {
         const cloned = response.clone();
         cloned.text().then((body) => {
-          if (catalogCache.size >= 40) catalogCache.delete(catalogCache.keys().next().value);
-          catalogCache.set(input, { body, status: response.status, at: Date.now() });
-          writeLocalCatalogCache(input, body, response.status);
+          if (JSON.parse(body).status) remember(input, body, response.status);
         }).catch(() => {});
       }
       return response;

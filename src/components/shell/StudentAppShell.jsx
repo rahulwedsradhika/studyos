@@ -1,74 +1,45 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import AppHeader from './AppHeader';
 import DesktopSidebar from './DesktopSidebar';
 import MobileBottomNavigation from './MobileBottomNavigation';
-import MoreSheet from './MoreSheet';
+import MenuDrawer from './MenuDrawer';
+import '../../styles/studentShell.css';
+
+const COLLAPSED_KEY = 'ayur_sidebar_collapsed';
+// The same widths at which the styles swap the sidebar for the bottom bar.
+const PHONE = '(max-width: 767px), (max-width: 1100px) and (orientation: portrait)';
 
 export default function StudentAppShell({ children }) {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
-    try {
-      return localStorage.getItem('ayur_sidebar_collapsed') === 'true';
-    } catch {
-      return false;
-    }
-  });
+  const { pathname } = useLocation();
+  const [phone, setPhone] = useState(() => window.matchMedia(PHONE).matches);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => { try { return localStorage.getItem(COLLAPSED_KEY) === 'true'; } catch { return false; } });
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
 
-  const [moreSheetOpen, setMoreSheetOpen] = useState(false);
-  const closeMoreSheet = useCallback(() => setMoreSheetOpen(false), []);
-  const toggleMoreSheet = useCallback(() => setMoreSheetOpen(value => !value), []);
-  const location = useLocation();
-
-  // Close more sheet on route change
   useEffect(() => {
-    setMoreSheetOpen(false);
-  }, [location.pathname]);
+    const media = window.matchMedia(PHONE), update = () => { setPhone(media.matches); setMenuOpen(false); };
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+  useEffect(() => { setMenuOpen(false); }, [pathname]);
 
   const toggleSidebar = () => {
-    setSidebarCollapsed(prev => {
-      const next = !prev;
-      try {
-        localStorage.setItem('ayur_sidebar_collapsed', String(next));
-      } catch (e) {
-        console.warn('Could not save sidebar preference:', e);
-      }
-      return next;
-    });
+    try { localStorage.setItem(COLLAPSED_KEY, String(!collapsed)); } catch { /* applies until the page closes */ }
+    setCollapsed(!collapsed);
   };
 
   return (
-    <div 
-      className="app-shell-root" 
-      data-sidebar={sidebarCollapsed ? 'collapsed' : 'expanded'}
-    >
-      {/* 1. Fixed Header (Brand Logo, Global Search, Theme Switcher, Profile) */}
-      <AppHeader />
-
-      {/* 2. Main Body: Flex Sibling Container */}
+    <div className="app-shell-root" data-sidebar={collapsed ? 'collapsed' : 'expanded'}>
+      <AppHeader phone={phone} menuId={phone ? 'student-menu' : 'student-sidebar'} menuOpen={phone ? menuOpen : !collapsed}
+        menuLabel={phone ? (menuOpen ? 'Close menu' : 'Open menu') : (collapsed ? 'Expand sidebar' : 'Collapse sidebar')}
+        onMenu={phone ? () => setMenuOpen(value => !value) : toggleSidebar} />
       <div className="app-shell-body">
-        {/* Desktop & Tablet Sidebar with Bottom-Mounted Collapse Control */}
-        <DesktopSidebar 
-          collapsed={sidebarCollapsed} 
-          onToggleCollapse={toggleSidebar} 
-        />
-
-        {/* Main Content Area */}
-        <main className="app-shell-main">
-          {children}
-        </main>
+        <DesktopSidebar />
+        <main className="app-shell-main">{children}</main>
       </div>
-
-      {/* 3. Mobile Fixed Bottom Navigation (5 Items) */}
-      <MobileBottomNavigation
-        isMoreOpen={moreSheetOpen}
-        onOpenMore={toggleMoreSheet}
-      />
-
-      {/* 4. Mobile More Drawer Sheet */}
-      <MoreSheet
-        isOpen={moreSheetOpen}
-        onClose={closeMoreSheet}
-      />
+      <MobileBottomNavigation />
+      {phone && <MenuDrawer id="student-menu" open={menuOpen} onClose={closeMenu} />}
     </div>
   );
 }

@@ -1,24 +1,28 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, X, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import GlobalSearch from './GlobalSearch';
-import ThemeSwitcher from './ThemeSwitcher';
+import HeaderThemeSwitch from './HeaderThemeSwitch';
 import StudentProfileMenu from './StudentProfileMenu';
 
-export default function AppHeader() {
-  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+// Every page mounts its own header; the drop-in animation plays only the first time per visit.
+let introPlayed = false;
+
+/** ☰ menu, logo, day/night switch and the round profile button. */
+export default function AppHeader({ phone, menuOpen, menuLabel, menuId, onMenu }) {
+  const [intro] = useState(() => { const first = !introPlayed; introPlayed = true; return first; });
   const { user } = useAuth();
 
   return (
-    <header className="app-shell-header">
-      {/* Left: Exactly ONE authentic brand identity (no duplicate text) */}
-      <div style={{ display: 'flex', alignItems: 'center' }}>
-        <Link 
-          to="/" 
-          className="app-shell-brand" 
-          aria-label="Pratyaksh Ayurveda"
-          style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}
+    <header className={`app-shell-header ahx${intro ? ' ahx-intro' : ''}`}>
+      <div className="ahx-left">
+        <button type="button" className={`ahx-menu${phone && menuOpen ? ' is-open' : ''}`} aria-label={menuLabel} aria-expanded={menuOpen} aria-controls={menuId} onClick={onMenu}>
+          <span aria-hidden="true"><i /><i /><i /></span>
+        </button>
+        <Link
+          to="/app"
+          className="app-shell-brand ahx-brand"
+          aria-label="Home"
         >
           <img
             src="/assets/website-assets/img/logo.svg"
@@ -33,36 +37,11 @@ export default function AppHeader() {
           />
         </Link>
       </div>
-
-      {/* Center: Global Search (Desktop & Tablet) */}
-      <div className="d-none d-md-block">
-        <GlobalSearch />
-      </div>
-
-      {/* Right: Mobile Search Toggle, Theme Switcher, Student Profile */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-        <button
-          type="button"
-          onClick={() => setMobileSearchOpen(prev => !prev)}
-          className="editorial-btn editorial-btn-secondary d-md-none"
-          style={{
-            width: '36px',
-            height: '36px',
-            padding: 0,
-            borderRadius: '50%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center'
-          }}
-          aria-label="Search"
-        >
-          {mobileSearchOpen ? <X size={16} /> : <Search size={16} />}
-        </button>
-
+      <div className="ahx-right">
         {user?.ayurscholarEnabled && (
           <Link
             to="/ayurscholar"
-            className="editorial-btn editorial-btn-primary"
+            className="editorial-btn editorial-btn-primary hx-scholar"
             style={{
               height: '34px',
               padding: '0 0.75rem',
@@ -82,29 +61,10 @@ export default function AppHeader() {
           </Link>
         )}
 
-        <ThemeSwitcher />
+        <HeaderThemeSwitch />
         <StudentProfileMenu />
       </div>
-
-      {/* Mobile Search Overlay */}
-      {mobileSearchOpen && (
-        <div
-          className="d-md-none"
-          style={{
-            position: 'absolute',
-            top: 'var(--app-header-height)',
-            left: 0,
-            right: 0,
-            backgroundColor: 'var(--bg-surface)',
-            borderBottom: '1px solid var(--border-subtle)',
-            padding: '0.75rem 1rem',
-            zIndex: 110,
-            boxShadow: 'var(--shadow-sm)'
-          }}
-        >
-          <GlobalSearch isMobile onClose={() => setMobileSearchOpen(false)} />
-        </div>
-      )}
+      <span className="ahx-glow" aria-hidden="true" />
     </header>
   );
 }

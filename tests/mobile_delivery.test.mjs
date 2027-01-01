@@ -18,7 +18,8 @@ test('public routes never fetch portal CSS; classroom navigation loads it once a
 test('mobile headline and responsive illustrations are local, compressed assets with font licenses',()=>{
   const html=fs.readFileSync('index.html','utf8');
   assert.ok(!html.includes('fonts.googleapis.com'));assert.ok(!html.includes('cdnjs.cloudflare.com'));
-  assert.ok(!html.includes('/assets/css/style.css'));
+  // Classroom styles are never linked for visitors; the early fetch runs only when a sign-in is stored.
+  assert.doesNotMatch(html,/<link[^>]*\/assets\/css\/style\.css/);assert.match(html,/if\(!localStorage\.getItem\("ayur_auth_token"\)&&!localStorage\.getItem\("ayur_admin_token"\)\)return;\["\/assets\/website-assets/);
   const font=fs.readFileSync('public/assets/fonts/hero-devanagari.woff2');assert.equal(font.subarray(0,4).toString(),'wOF2');assert.ok(font.length<32000);
   for(const name of ['inter','noto-serif-devanagari','noto-sans-devanagari'])assert.ok(fs.readFileSync('public/assets/fonts/'+name+'-LICENSE.txt','utf8').includes('SIL OPEN FONT LICENSE'));
   for(const name of ['scholar-student-320','doctor-laptop-320']){const image=fs.readFileSync('public/assets/home/'+name+'.webp');assert.equal(image.subarray(0,4).toString(),'RIFF');assert.equal(image.subarray(8,12).toString(),'WEBP');assert.ok(image.length<30000);}

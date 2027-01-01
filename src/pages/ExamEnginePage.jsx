@@ -1,3 +1,4 @@
+import { playAppSound } from '../services/appSounds';
 import '../styles/mobileExam.css';
 import { studentFetch as fetch } from '../services/studentFetch';
 import React, { useState, useEffect, useRef } from 'react';
@@ -47,6 +48,7 @@ export default function ExamEnginePage() {
           const qList = d.data.questions || [];
           setQuestions(qList);
           setTimeLeft((d.data.paper?.durationMinutes || 90) * 60);
+          if (qList.length) playAppSound('start');
 
           // Initialize statusMap
           const initialStatus = {};
@@ -72,6 +74,9 @@ export default function ExamEnginePage() {
       handleFinalSubmit();
       return;
     }
+
+    if (timeLeft === 300 || timeLeft === 60) playAppSound('hurry');
+    else if (timeLeft <= 10) playAppSound('tick');
 
     timerRef.current = setInterval(() => {
       setTimeLeft(prev => {
@@ -168,6 +173,7 @@ export default function ExamEnginePage() {
       const data = await res.json();
       if (!res.ok || !data.status) throw new Error(data.message || 'Exam evaluation failed.');
       if (data.status) {
+        playAppSound('complete');
         showToast('Test evaluated successfully! Loading your score.', 'success');
         navigate('/quiz-result', { state: { result: data.data, paperTitle: paper?.title } });
       }
@@ -389,6 +395,7 @@ export default function ExamEnginePage() {
                   </span>
 
                   <button
+                    data-sound="none"
                     onClick={() => toggleBookmark({ ...currentQ, paperId: paper?._id || id, paperTitle: paper?.title })}
                     className={`btn btn-sm ${isBookmarked ? 'btn-warning' : 'btn-outline-secondary'}`}
                     style={{ borderRadius: '8px', padding: '4px 10px' }}
@@ -420,7 +427,8 @@ export default function ExamEnginePage() {
                     return (
                       <div
                         key={opt.key}
-                        onClick={() => handleSelectOption(opt.key)}
+                        data-sound="select"
+                      onClick={() => handleSelectOption(opt.key)}
                         role="radio"
                         aria-checked={isSelected}
                         aria-label={`Option ${opt.key}`}

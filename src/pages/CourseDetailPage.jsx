@@ -1,3 +1,4 @@
+import { Banner } from '../components/study/StudyKit';
 import '../styles/studyKit.css';
 import '../styles/lecturePlayer.css';
 import { studentFetch as fetch } from '../services/studentFetch';
@@ -70,10 +71,6 @@ export default function CourseDetailPage() {
     );
   }
 
-  const imgSrc = course.img?.startsWith('http') 
-    ? course.img 
-    : (course.img ? `/${course.img}` : '/upload/1777645147681_28.png');
-
   return (
     <div className="course-detail-page bg-light py-5 min-vh-100">
       <div className="container">
@@ -141,13 +138,7 @@ export default function CourseDetailPage() {
 
             <div className="col-lg-4 text-center">
               <div className="position-relative d-inline-block w-100">
-                <img 
-                  src={imgSrc} 
-                  alt={course.name} 
-                  className="img-fluid rounded-4 shadow border"
-                  style={{ maxHeight: '280px', width: '100%', objectFit: 'cover' }}
-                  onError={(e) => { e.target.onerror = null; e.target.src = '/upload/1777645147681_28.png'; }}
-                />
+                <div className="rounded-4 shadow border overflow-hidden"><Banner img={course.img} title={course.name} first /></div>
                 <div className="mt-3 p-3 bg-light rounded-3 border">
                   <div className="d-flex align-items-baseline justify-content-center gap-2">
                     <span className="fw-bold text-dark" style={{ fontSize: '1.8rem' }}>

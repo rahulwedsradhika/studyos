@@ -35,6 +35,10 @@
 /* Picture cards */
 .cb{position:relative;aspect-ratio:3/2;overflow:hidden;background:var(--bg-subtle)}
 .cb img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.cb.is-waiting{background:linear-gradient(100deg,var(--bg-subtle) 35%,var(--bg-accent-tint) 50%,var(--bg-subtle) 65%) 0 0/220% 100%;animation:cb-wait 1.3s linear infinite}
+@keyframes cb-wait{from{background-position:110% 0}to{background-position:-110% 0}}
+.cb:not(.is-waiting)>img:last-child{animation:cb-show .3s ease both}
+@keyframes cb-show{from{opacity:.35}}
 .cb .is-whole{position:relative;object-fit:contain}
 .cb .cb-blur{position:absolute;inset:0;transform:scale(1.15);filter:blur(14px);opacity:.55}
 .cb-house{display:flex;align-items:flex-end;padding:1.05rem 1.15rem;color:#a9442f;background:radial-gradient(120% 100% at 100% 0%,#fbf6ee 0%,#f2e8da 70%,#ecdfcd 100%)}

@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bookmark, BookOpenText, ChevronRight, GraduationCap, Play, Radio, Sparkles } from 'lucide-react';
 import { studentFetch } from '../services/studentFetch';
+import { readSaved, writeSaved } from '../services/savedData';
 import { Banner, Empty, PictureCard, Row, SectionHead } from './study/StudyKit';
 import '../styles/skeleton.css';
 
@@ -11,7 +12,7 @@ const lectureLink = item => `/lesson/${encodeURIComponent(item.chapter_id)}?lect
 const dateLabel = value => new Date(value).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
 
 export function useStudentActivity() {
-  const [activity, setActivity] = useState(null);
+  const [activity, setActivity] = useState(() => readSaved('activity')); // last known history at once, then the fresh one
   const [error, setError] = useState(false);
   useEffect(() => {
     let active = true;
@@ -20,6 +21,7 @@ export function useStudentActivity() {
         const body = await response.json();
         if (!response.ok || !body.status) throw new Error('Activity unavailable');
         if (active) { setActivity(body.data); setError(false); }
+        writeSaved('activity', body.data);
       }).catch(() => { if (active) setError(true); });
     }
     refresh();
@@ -36,10 +38,9 @@ export function useStudentActivity() {
 }
 
 // The history has no pictures of its own, so the banner of each listed chapter is read once and remembered.
-const IMAGES_KEY = 'ayur_chapter_banners';
 export function useChapterBanners(lectures, all) {
   const ids = [...new Set((lectures || []).slice(0, all ? undefined : SHOWN).map(item => String(item.chapter_id)))].join(',');
-  const [images, setImages] = useState(() => { try { return JSON.parse(sessionStorage.getItem(IMAGES_KEY)) || {}; } catch { return {}; } });
+  const [images, setImages] = useState(() => readSaved('chapter-banners') || {});
   useEffect(() => {
     let active = true;
     (async () => { // one after another, to stay light on the server
@@ -49,7 +50,7 @@ export function useChapterBanners(lectures, all) {
           const body = await (await studentFetch(`/api/student/chapter-details/${encodeURIComponent(id)}`)).json();
           if (active && body?.status) setImages(known => {
             const next = { ...known, [id]: body.data?.img || body.data?.videos?.[0]?.thumbnailUrl || '' };
-            try { sessionStorage.setItem(IMAGES_KEY, JSON.stringify(next)); } catch { /* storage is full or off */ }
+            writeSaved('chapter-banners', next);
             return next;
           });
         } catch { /* the card keeps its plain cover */ }

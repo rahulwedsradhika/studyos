@@ -17,26 +17,25 @@ export default function SubjectModulesPage() {
   useEffect(() => {
     let mounted = true;
 
-    Promise.all([
-      fetch(`/api/student/mySubjects/course/${id}`).then(r => r.json()).catch(() => ({ status: false })),
-      fetch(`/api/course/${id}`).then(r => r.json()).catch(() => ({ status: false }))
-    ])
-      .then(([subRes, courseRes]) => {
-        if (!mounted) return;
-        if (courseRes.status && courseRes.data) {
-          setCourse(courseRes.data);
-        }
-
-        if (subRes.status && subRes.data && subRes.data.length > 0) {
-          setSubjects(subRes.data);
-        } else if (courseRes.status && courseRes.data?.subjects) {
-          setSubjects(courseRes.data.subjects);
-        }
-      })
-      .catch(console.error)
-      .finally(() => {
-        if (mounted) setLoading(false);
-      });
+    setLoading(true);
+    setSubjects([]);
+    setCourse(null);
+    const read = url => fetch(url).then(r => r.json()).catch(() => ({ status: false }));
+    const own = read(`/api/student/mySubjects/course/${id}`), general = read(`/api/course/${id}`);
+    // Whichever answer comes first is shown; the student's own subject list has the last word.
+    own.then(result => {
+      if (!mounted || !result.status || !result.data?.length) return;
+      setSubjects(result.data);
+      setLoading(false);
+    });
+    general.then(async result => {
+      if (!mounted) return;
+      if (result.status && result.data) setCourse(result.data);
+      const mine = await own;
+      if (!mounted) return;
+      if (!(mine.status && mine.data?.length) && result.status && result.data?.subjects) setSubjects(result.data.subjects);
+      setLoading(false);
+    });
 
     return () => {
       mounted = false;

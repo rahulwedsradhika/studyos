@@ -1,55 +1,45 @@
-import React from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
-import { House, BookOpenText, GraduationCap, Radio, Grid2X2 } from 'lucide-react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { MAIN_LINKS, isSectionActive } from './navSections';
 
-const NAV_ITEMS = [
-  { label: 'Home', path: '/app', icon: House },
-  { label: 'Courses', path: '/courses', icon: BookOpenText },
-  { label: 'Tests', path: '/tests', icon: GraduationCap },
-  { label: 'Live', path: '/learn-live', icon: Radio },
-];
+// Phone bottom bar: the four main sections. Everything else is in the ☰ menu at the top.
+// A pill glides behind the active icon. Every page mounts its own bar, so the last position is
+// remembered here and the pill glides from there instead of fading in again.
+let lastSpot = null;
 
-// The active item must follow deep links: course -> subject -> chapter ->
-// classroom and series -> papers -> practice. The full-screen exam intentionally
-// has no bottom navigation; it is not wrapped in the regular student shell.
-function activeSection(pathname) {
-  if (pathname === '/app' || pathname === '/' || pathname === '/student' || pathname === '/dashboard' ||
-      pathname === '/student/dashboard') return 'Home';
-  if (/^\/(courses|course|learn|subjects|chapters|lesson|course-category)(\/|$)/.test(pathname) ||
-      /^\/student\/(chapter-details|mycourse|mysubject|mychapter)(\/|$)/.test(pathname)) return 'Courses';
-  if (/^\/(tests|practice|exam)(\/|$)/.test(pathname)) return 'Tests';
-  if (/^\/(learn-live|student\/learn-live)(\/|$)/.test(pathname)) return 'Live';
-  return 'More';
-}
-
-export default function MobileBottomNavigation({ onOpenMore, isMoreOpen }) {
+export default function MobileBottomNavigation() {
   const { pathname } = useLocation();
-  const active = isMoreOpen ? 'More' : activeSection(pathname);
+  const active = MAIN_LINKS.find(item => isSectionActive(pathname, item.to))?.to || '';
+  const nav = useRef(null);
+  const [spot, setSpot] = useState(lastSpot);
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const icon = nav.current?.querySelector('.bottom-nav-btn.active .bottom-nav-icon');
+      if (!icon) { setSpot(null); return; }
+      const box = nav.current.getBoundingClientRect(), at = icon.getBoundingClientRect();
+      if (!at.width) return;
+      lastSpot = { x: Math.round(at.left - box.left + at.width / 2), y: icon.offsetTop + icon.parentElement.offsetTop * (icon.offsetParent === icon.parentElement) };
+      setSpot(lastSpot);
+    };
+    // Wait until the remembered position has been drawn once, so the pill glides from it.
+    let frame = requestAnimationFrame(() => { frame = requestAnimationFrame(measure); });
+    window.addEventListener('resize', measure);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('resize', measure); };
+  }, [active]);
 
   return (
-    <nav className="app-shell-bottom-nav" aria-label="Primary mobile navigation">
-      {NAV_ITEMS.map(({ label, path, icon: Icon }) => {
-        const selected = active === label;
-        return (
-          <NavLink key={label} to={path} end={label === 'Home'}
-            className={`bottom-nav-btn ${selected ? 'active' : ''}`}
-            aria-current={selected ? 'page' : undefined}
-            aria-label={label}>
-            <span className="bottom-nav-icon" aria-hidden="true"><Icon size={20} strokeWidth={selected ? 2.3 : 1.9} /></span>
-            <span className="bottom-nav-label">{label}</span>
-          </NavLink>
-        );
+    <nav ref={nav} className={`app-shell-bottom-nav bnx${spot && active ? ' has-spot' : ''}`} aria-label="Main"
+      style={spot ? { '--bx': `${spot.x}px`, '--by': `${spot.y}px` } : undefined}>
+      <span className="bnx-lamp" aria-hidden="true" />
+      <span className="bnx-pill" aria-hidden="true" />
+      {MAIN_LINKS.map(({ label, to, icon: Icon }) => {
+        const selected = active === to;
+        return <Link key={to} to={to} className={`bottom-nav-btn ${selected ? 'active' : ''}`} aria-current={selected ? 'page' : undefined}>
+          <span className="bottom-nav-icon" aria-hidden="true"><Icon size={21} strokeWidth={selected ? 2.3 : 1.9} /></span>
+          <span className="bottom-nav-label">{label}</span>
+        </Link>;
       })}
-      <button type="button"
-        onClick={onOpenMore}
-        className={`bottom-nav-btn ${active === 'More' ? 'active' : ''}`}
-        aria-label="More study tools and account options"
-        aria-haspopup="dialog"
-        aria-expanded={isMoreOpen}
-        aria-controls="mobile-more-sheet">
-        <span className="bottom-nav-icon" aria-hidden="true"><Grid2X2 size={20} strokeWidth={active === 'More' ? 2.3 : 1.9} /></span>
-        <span className="bottom-nav-label">More</span>
-      </button>
     </nav>
   );
 }

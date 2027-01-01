@@ -1,12 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Settings, Sun, Moon, Monitor, BookOpen, Eye, Type, Waves, Check, ArrowUpRight, ShieldCheck } from 'lucide-react';
+import { Settings, Sun, Moon, Monitor, BookOpen, Eye, Type, Waves, Volume2, Check, ArrowUpRight, ShieldCheck } from 'lucide-react';
 import StudentAppShell from '../components/shell/StudentAppShell';
 import PageContainer from '../components/shell/PageContainer';
 import StudentLogout from '../components/StudentLogout';
 import StudentAvatar from '../components/StudentAvatar';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
+import { setAppSounds, useAppSounds } from '../services/appSounds';
 import '../styles/studentSettings.css';
 
 function PreferenceSwitch({ icon: Icon, title, description, checked, onChange }) {
@@ -16,6 +17,7 @@ function PreferenceSwitch({ icon: Icon, title, description, checked, onChange })
 export default function SettingsPage() {
   const { theme, resolvedTheme, setTheme, readingPreferences: preferences, setReadingPreference } = useTheme();
   const { user } = useAuth();
+  const sounds = useAppSounds();
   return <StudentAppShell><PageContainer maxWidth="1040px"><div className="student-settings">
     <header className="settings-heading"><span className="editorial-badge editorial-badge-terracotta"><Settings size={14}/> MAKE IT YOURS</span><h1>Your space. Your way<span>.</span></h1><p>A comfortable classroom starts with the little things.</p></header>
     <div className="settings-layout"><div className="settings-main">
@@ -29,6 +31,7 @@ export default function SettingsPage() {
         <PreferenceSwitch icon={Eye} title="Stronger text contrast" description="Make secondary text and captions easier to distinguish." checked={preferences.contrast} onChange={value=>setReadingPreference('contrast',value)}/>
         <div className="settings-text-size"><div><strong>Question & reading text size</strong><p>Applies to questions, options and answer explanations.</p></div><div className="settings-size-buttons" role="group" aria-label="Reading text size">{[{id:'standard',label:'Standard'},{id:'large',label:'Large'},{id:'larger',label:'Larger'}].map(({id,label})=><button type="button" aria-pressed={preferences.size===id} onClick={()=>setReadingPreference('size',id)} key={id}>{label}</button>)}</div></div>
         <PreferenceSwitch icon={Waves} title="Reduce animations" description="Keep transitions still for a calmer experience." checked={preferences.reduceMotion} onChange={value=>setReadingPreference('reduceMotion',value)}/>
+        <span data-sound="none"><PreferenceSwitch icon={Volume2} title="Sound effects" description="Small sounds for taps, pages, saved questions and tests." checked={sounds} onChange={setAppSounds}/></span>
       </section>
       <section className="editorial-card settings-section"><header><span className="settings-section-icon"><ShieldCheck size={19}/></span><div><h2>Your account, connected</h2><p>Keep your details and membership close at hand.</p></div></header><Link className="settings-account-link" to="/profile"><span>Profile & photo<small>Personal details and learning focus</small></span><ArrowUpRight size={18}/></Link><Link className="settings-account-link" to="/membership"><span>Membership<small>Access, expiry date and payment history</small></span><ArrowUpRight size={18}/></Link></section>
     </div><aside className="settings-aside">

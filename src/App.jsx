@@ -8,6 +8,7 @@ import { AppProvider } from './context/AppContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AdminAuthProvider } from './context/AdminAuthContext';
 import Toast from './components/Toast';
+import StudentSoundEffects from './components/StudentSoundEffects';
 
 // Auth pages (there is no public home page; "/" opens sign-in)
 const LoginPage = lazyPage(() => import('./pages/LoginPage'));
@@ -69,7 +70,8 @@ function lazyPage(load) {
 
 // Start fetching the page a returning student is about to see, without waiting
 // for the account check; then quietly fetch the other main classroom pages.
-const MAIN_PAGES = [DashboardPage, CoursesPage, SubjectModulesPage, ChapterLessonsPage, LessonViewPage, StudentTestSeriesPage, StudentTestPapersPage];
+const MAIN_PAGES = [DashboardPage, CoursesPage, SubjectModulesPage, ChapterLessonsPage, LessonViewPage, StudentTestSeriesPage, StudentTestPapersPage,
+  LearnLivePage, BookmarksPage, PerformancePage, StudentTasksPage, StudentProfilePage, StudentMembershipPage, SettingsPage];
 try {
   const route = window.location.hash.replace(/^#/, '').split('?')[0];
   if ((localStorage.getItem('ayur_auth_token') || localStorage.getItem('ayur_admin_token')) && ['', '/', '/app', '/dashboard', '/login'].includes(route)) DashboardPage.preload().catch(() => {});
@@ -85,7 +87,7 @@ function WarmUp() {
       warmedUp = true;
       prefetchPortalStyles(document);
       for (const page of MAIN_PAGES) { try { await page.preload(); } catch { return; } }
-    }, 2500);
+    }, 1200);
     return () => clearTimeout(timer);
   }, [pathname]);
   return null;
@@ -145,6 +147,7 @@ export default function App() {
           <HashRouter>
           <ScrollToTop />
           <WarmUp />
+          <StudentSoundEffects />
           <CrumpledPaperBackground />
           <div className="app-viewport min-vh-100 d-flex flex-column" style={{ backgroundColor: 'transparent', position: 'relative', zIndex: 1 }}>
             <main className="flex-grow-1">

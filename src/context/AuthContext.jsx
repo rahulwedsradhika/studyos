@@ -3,6 +3,7 @@ import { supabase } from '../services/supabaseClient';
 import {readApiResponse} from '../services/apiResponse';
 import { resolveApiUrl } from '../services/apiBase';
 import { readSession, saveSession, clearSession } from '../services/sessionSnapshot';
+import { clearSaved } from '../services/savedData';
 
 const AuthContext = createContext();
 
@@ -305,6 +306,7 @@ export function AuthProvider({ children }) {
     if(token){try{await fetch('/api/auth/logout',{method:'POST',headers:{Authorization:`Bearer ${token}`}});}catch{}}
     localStorage.removeItem('ayur_auth_token');
     localStorage.removeItem('ayur_local_learner');
+    clearSaved();
     clearSession(localStorage);
     setUnreachable(false);
     setUser(null);

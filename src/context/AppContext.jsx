@@ -1,3 +1,4 @@
+import { playAppSound } from '../services/appSounds';
 import { studentFetch } from '../services/studentFetch';
 import { useAuth } from './AuthContext';
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
@@ -146,6 +147,7 @@ export function AppProvider({ children }) {
       if (!response.ok || !body.status) throw new Error('Could not save your change. Please try again.');
       if (ownerRef.current !== owner) return;
       setBookmarks(previous => exists ? previous.filter(item => item.id !== id) : [body.data, ...previous.filter(item => item.id !== id)]);
+      playAppSound(exists ? 'unsave' : 'save');
       showToast(exists ? 'Question removed from saved questions.' : 'Question saved!', 'success');
     } catch (error) { if (ownerRef.current === owner) showToast(error.message, 'error'); }
     finally { bookmarkPending.current.delete(id); }

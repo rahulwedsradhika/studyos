@@ -52,7 +52,7 @@ export function resolveAssetUrl(src, fallback = '') {
   const raw = (src || '').trim();
   if (!raw) return fallback;
   if (/^https?:\/\//i.test(raw)) return raw;
-  const clean = raw.replace(/^\/+/, '').replace(/^assets\/+/, '');
+  const clean = raw.replace(/^\/+/, '').replace(/^assets\/+(?=upload\/)/, ''); // other files really live in /assets
   if (clean.startsWith('upload/')) {
     return `${DIRECT_UPLOAD_ORIGIN}/${clean}`;
   }

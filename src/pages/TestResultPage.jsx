@@ -113,7 +113,7 @@ export default function TestResultPage() {
             {paperTitle}
           </h1>
           <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', margin: 0 }}>
-            Evaluated under standard AIAPGET marking criteria (+4 for correct, -1 for negative marking).
+            Scored with this paper’s own marking scheme.
           </p>
         </div>
 

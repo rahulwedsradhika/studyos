@@ -52,12 +52,12 @@ export function Banner({ img, fallback, title, note, first = false }) {
 }
 
 /** The whole card is one link. */
-export function PictureCard({ to, onClick, img, fallback, eyebrow, title, note, meta, action = 'Open', current = false, index = 0 }) {
+export function PictureCard({ to, state, onClick, img, fallback, eyebrow, title, note, meta, action = 'Open', current = false, index = 0 }) {
   return <article className={`cc ap-rise${current ? ' is-current' : ''}`} aria-current={current ? 'true' : undefined} style={{ '--i': Math.min(index, 8) }}>
     <Banner img={img} fallback={fallback} title={title} note={note} first={index < 2} />
     <div className="cc-body">
       {eyebrow && <p className="cc-eyebrow">{eyebrow}</p>}
-      <h3 className="cc-title">{to ? <Link to={to} className="cc-link">{title}</Link> : <button type="button" className="cc-link" onClick={onClick}>{title}</button>}</h3>
+      <h3 className="cc-title">{to ? <Link to={to} state={state} className="cc-link">{title}</Link> : <button type="button" className="cc-link" onClick={onClick}>{title}</button>}</h3>
       {note && <p className="cc-note">{note}</p>}
       <div className="cc-foot"><span className="cc-meta">{meta}</span><span className="cc-go">{action} <ChevronRight size={15} aria-hidden="true" /></span></div>
     </div>

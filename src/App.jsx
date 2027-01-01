@@ -1,3 +1,4 @@
+import './services/backGuard'; // before the router, so a running test can hold the Back button
 import PortalStyleGate from './components/PortalStyleGate';
 import PageLoader from './components/PageLoader';
 import { loadPageFile, isPageFileError, mayAutoReload } from './services/pageLoading';

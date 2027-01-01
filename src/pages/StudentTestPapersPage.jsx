@@ -44,7 +44,7 @@ export default function StudentTestPapersPage() {
           <div className="pc-grid is-small">{papers.map((paper, index) => {
             const paperId = paper._id || index;
             const facts = [paper.totalQuestions > 0 && `${paper.totalQuestions} questions`, paper.durationMinutes > 0 && `${paper.durationMinutes} min`].filter(Boolean).join(' · ');
-            return <PictureCard key={paperId} index={index} to={`/exam/${paperId}`} img={paper.img} fallback={seriesInfo?.img}
+            return <PictureCard key={paperId} index={index} to={`/exam/${paperId}`} state={{ from: `/tests/series/${seriesId}` }} img={paper.img} fallback={seriesInfo?.img}
               title={paper.title} note={paper.syllabus || paper.desc} meta={facts} action="Start" />;
           })}</div>
         )}

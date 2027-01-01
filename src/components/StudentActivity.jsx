@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bookmark, BookOpenText, ChevronRight, GraduationCap, Play, Radio, Sparkles } from 'lucide-react';
 import { studentFetch } from '../services/studentFetch';
-import { Empty, Row, SectionHead } from './study/StudyKit';
+import { Banner, Empty, Row, SectionHead } from './study/StudyKit';
 import '../styles/skeleton.css';
 
 const SHOWN = 4;
@@ -35,6 +35,27 @@ export function useStudentActivity() {
   return { activity, error, retry };
 }
 
+// The history has no pictures of its own, so the banner of each listed chapter is read once and remembered.
+const IMAGES_KEY = 'ayur_chapter_banners';
+export function useChapterBanners(lectures) {
+  const ids = [...new Set((lectures || []).slice(0, SHOWN).map(item => String(item.chapter_id)))].join(',');
+  const [images, setImages] = useState(() => { try { return JSON.parse(sessionStorage.getItem(IMAGES_KEY)) || {}; } catch { return {}; } });
+  useEffect(() => {
+    let active = true;
+    for (const id of ids.split(',').filter(value => value && !(value in images))) {
+      studentFetch(`/api/student/chapter-details/${encodeURIComponent(id)}`).then(response => response.json()).then(body => {
+        if (active && body?.status) setImages(known => {
+          const next = { ...known, [id]: body.data?.img || body.data?.videos?.[0]?.thumbnailUrl || '' };
+          try { sessionStorage.setItem(IMAGES_KEY, JSON.stringify(next)); } catch { /* storage is full or off */ }
+          return next;
+        });
+      }).catch(() => {});
+    }
+    return () => { active = false; };
+  }, [ids]);
+  return images;
+}
+
 const SHORTCUTS = [
   { to: '/courses', label: 'Lectures', icon: BookOpenText },
   { to: '/tests', label: 'Test series', icon: GraduationCap },
@@ -42,10 +63,12 @@ const SHORTCUTS = [
   { to: '/bookmarks', label: 'Saved', icon: Bookmark }
 ];
 
-export function ContinueDesk({ activity, error }) {
+export function ContinueDesk({ activity, error, banners = {} }) {
   const lecture = activity?.lectures?.[0];
+  const banner = lecture && banners[lecture.chapter_id];
   return <div className="desk-top">
-    {!activity && !error ? <div className="sk desk-wait" role="status" aria-label="Loading your learning history" /> : <section className="desk-feature" aria-label="Continue learning">
+    {!activity && !error ? <div className="sk desk-wait" role="status" aria-label="Loading your learning history" /> : <section className={`desk-feature${banner ? ' has-art' : ''}`} aria-label="Continue learning">
+      {banner && <div className="desk-art"><Banner img={banner} title={lecture.chapter_title} /></div>}
       <svg className="desk-botanical" viewBox="0 0 200 200" fill="none" stroke="#ffcf9a" strokeWidth="1.2" aria-hidden="true">
         {[0, 45, 90, 135, 180, 225, 270, 315].map(turn => <path key={turn} d="M100 100C78 74 78 42 100 14c22 28 22 60 0 86Z" transform={`rotate(${turn} 100 100)`} />)}
         <circle cx="100" cy="100" r="16" />
@@ -73,7 +96,7 @@ function HistoryList({ id, title, items, empty, children }) {
   </section>;
 }
 
-export default function StudentActivity({ activity, error, retry }) {
+export default function StudentActivity({ activity, error, retry, banners = {} }) {
   if (error && !activity) return <div role="status" className="study-alert pm-section">
     <span>Your learning history could not be loaded.</span>
     <button type="button" className="editorial-btn editorial-btn-secondary" onClick={retry}>Try again</button>
@@ -82,7 +105,7 @@ export default function StudentActivity({ activity, error, retry }) {
   return <div className="home-two">
     <HistoryList id="home-watched" title="Recently watched" items={activity.lectures}
       empty={<Empty icon={Play} title="No lectures watched yet" note="Lectures you play will be listed here." />}>
-      {(item, index) => <Row key={`${item.chapter_id}-${item.lecture_id}`} to={lectureLink(item)} icon={Play} index={index}
+      {(item, index) => <Row key={`${item.chapter_id}-${item.lecture_id}`} to={lectureLink(item)} img={banners[item.chapter_id]} icon={Play} index={index}
         title={item.title} note={`${item.chapter_title} · ${dateLabel(item.last_watched_at)}`} />}
     </HistoryList>
     <HistoryList id="home-results" title="Your test results" items={activity.tests}

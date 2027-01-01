@@ -1,11 +1,11 @@
 import { studentFetch as fetch } from '../services/studentFetch';
 import React, { useState, useEffect } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { BookOpen, CheckCircle2 } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
 import StudentAppShell from '../components/StudentAppShell';
 import PageContainer from '../components/shell/PageContainer';
-import { ListSkeleton } from '../components/Skeleton';
-import { BackLink, Empty, PageHead, Row, SearchBox } from '../components/study/StudyKit';
+import { CardSkeleton } from '../components/Skeleton';
+import { BackLink, Empty, PageHead, PictureCard, SearchBox } from '../components/study/StudyKit';
 
 export default function ChapterLessonsPage() {
   const { id } = useParams();
@@ -87,20 +87,19 @@ export default function ChapterLessonsPage() {
         {(loading || sections.length > 0) && <SearchBox value={searchQuery} onChange={setSearchQuery} placeholder={selectedSthana ? 'Search chapters' : 'Search sections'} />}
 
         {loading ? (
-          <ListSkeleton rows={6} label="Loading chapters" />
+          <CardSkeleton count={6} label="Loading chapters" />
         ) : !selectedSthana ? <>
           {selectedSthanaId && <p role="status">This section is no longer available. Choose another one below.</p>}
-          {matchingSthanas.length ? <div className="fd-list">{matchingSthanas.map((section, index) => <Row key={sectionId(section)} index={index}
-            number={index + 1} title={section.name} note={`${section.chapters?.length || 0} chapters`} onClick={() => selectSthana(section)} />)}</div>
+          {matchingSthanas.length ? <div className="pc-grid is-small is-tall">{matchingSthanas.map((section, index) => <PictureCard key={sectionId(section)} index={index}
+            img={section.img} fallback={section.chapters?.find(chapter => chapter.img)?.img} title={section.name} meta={`${section.chapters?.length || 0} chapters`} onClick={() => selectSthana(section)} />)}</div>
             : <Empty icon={BookOpen} title={searchQuery ? 'No section matches your search' : 'No chapters in this subject yet'} />}
         </> : chapters.length === 0 ? (
           <Empty icon={BookOpen} title={searchQuery ? 'No chapter matches your search' : 'No chapters in this section yet'} />
         ) : (
-          <div className="fd-list">{chapters.map((chapter, index) => {
+          <div className="pc-grid is-small is-tall">{chapters.map((chapter, index) => {
             const chapterId = chapter._id || chapter.id;
-            return <Row key={chapterId} index={index} to={`/student/chapter-details/${id}/${chapterId}?sthana=${encodeURIComponent(sectionId(selectedSthana))}`}
-              img={chapter.img} number={index + 1} title={chapter.name} note={chapter.desc}
-              end={completedChapters.includes(chapterId) ? <CheckCircle2 size={20} color="var(--status-correct)" /> : undefined} />;
+            return <PictureCard key={chapterId} index={index} to={`/student/chapter-details/${id}/${chapterId}?sthana=${encodeURIComponent(sectionId(selectedSthana))}`}
+              img={chapter.img} fallback={selectedSthana.img} title={chapter.name} note={chapter.desc} meta={completedChapters.includes(chapterId) ? 'Completed' : ''} />;
           })}</div>
         )}
       </PageContainer>

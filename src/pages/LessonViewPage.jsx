@@ -11,8 +11,7 @@ import { saveLectureHistory } from '../services/lectureHistory';
 import StudentAppShell from '../components/StudentAppShell';
 import PageContainer from '../components/shell/PageContainer';
 import { LessonSkeleton } from '../components/Skeleton';
-import { BackLink, Empty, Row, SectionHead } from '../components/study/StudyKit';
-import { resolveAssetUrl } from '../services/apiBase';
+import { BackLink, Banner, Empty, PictureCard, Row, SectionHead } from '../components/study/StudyKit';
 
 export default function LessonViewPage() {
   const { subId, id } = useParams();
@@ -103,10 +102,13 @@ export default function LessonViewPage() {
 
   const subjectId = (id && subId) || chapter?.subjectId;
   const chaptersLink = subjectId ? `/chapters/${subjectId}${sthana ? `?sthana=${encodeURIComponent(sthana)}` : ''}` : '/courses';
-  const chapterImage = resolveAssetUrl(chapter?.img);
   const lectureName = index => lessons[index]?.title || `Lecture ${index + 1}`;
-  const lectureRows = <div className={`fd-list${activeLesson ? ' is-single' : ''}`}>
-    {lessons.map((lesson, index) => <Row key={lesson._id} index={index} number={index + 1} title={lectureName(index)} note={lesson.duration}
+  const lectureCards = <div className="pc-grid is-small is-tall">
+    {lessons.map((lesson, index) => <PictureCard key={lesson._id} index={index} img={lesson.thumbnailUrl} fallback={chapter?.img} eyebrow={`Lecture ${index + 1}`}
+      title={lectureName(index)} meta={lesson.duration} action="Watch" onClick={() => setActiveLessonIndex(index)} />)}
+  </div>;
+  const lectureRows = <div className="fd-list is-single">
+    {lessons.map((lesson, index) => <Row key={lesson._id} index={index} img={lesson.thumbnailUrl} fallback={chapter?.img} title={lectureName(index)} note={lesson.duration}
       current={index === activeLessonIndex} onClick={() => setActiveLessonIndex(index)}
       end={index === activeLessonIndex ? 'Playing' : <span className="fd-play"><Play size={15} /></span>} />)}
   </div>;
@@ -167,7 +169,7 @@ export default function LessonViewPage() {
           </div>
         ) : <>
           <header className="ch">
-            {chapterImage && <img src={chapterImage} alt="" onError={event => { event.currentTarget.style.display = 'none'; }} />}
+            <Banner img={chapter?.img} fallback={lessons[0]?.thumbnailUrl} title={chapter?.name} />
             <div>
               <h1>{chapter?.name || 'Chapter'}</h1>
               {(chapter?.desc || chapter?.description) && <p className="devanagari-text">{chapter.desc || chapter.description}</p>}
@@ -181,7 +183,7 @@ export default function LessonViewPage() {
               </button>)}
           </div>
           {activeTab === 'lessons'
-            ? lessons.length ? lectureRows : <Empty icon={Play} title="No lectures in this chapter yet" />
+            ? lessons.length ? lectureCards : <Empty icon={Play} title="No lectures in this chapter yet" />
             : notes.length ? noteRows(notes) : <Empty icon={FileText} title="No notes in this chapter yet" />}
         </>}
       </PageContainer>

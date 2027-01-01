@@ -4,8 +4,8 @@ import { useParams } from 'react-router-dom';
 import { GraduationCap } from 'lucide-react';
 import StudentAppShell from '../components/StudentAppShell';
 import PageContainer from '../components/shell/PageContainer';
-import { ListSkeleton } from '../components/Skeleton';
-import { BackLink, Empty, PageHead, Row } from '../components/study/StudyKit';
+import { CardSkeleton } from '../components/Skeleton';
+import { BackLink, Empty, PageHead, PictureCard } from '../components/study/StudyKit';
 
 export default function StudentTestPapersPage() {
   const { id: seriesId } = useParams();
@@ -37,14 +37,15 @@ export default function StudentTestPapersPage() {
         <BackLink to="/tests">Test series</BackLink>
         <PageHead title={seriesInfo?.name || 'Test papers'} note={seriesInfo?.detail || seriesInfo?.desc} />
         {loading ? (
-          <ListSkeleton rows={6} label="Loading test papers" />
+          <CardSkeleton count={6} label="Loading test papers" />
         ) : papers.length === 0 ? (
           <Empty icon={GraduationCap} title="No papers in this series yet" note="New papers will be listed here." />
         ) : (
-          <div className="fd-list">{papers.map((paper, index) => {
+          <div className="pc-grid is-small">{papers.map((paper, index) => {
             const paperId = paper._id || index;
-            return <Row key={paperId} index={index} to={`/exam/${paperId}`} img={paper.img} icon={GraduationCap} tone="test"
-              title={paper.title} note={paper.syllabus || paper.desc} end={<span className="fd-start">Start</span>} />;
+            const facts = [paper.totalQuestions > 0 && `${paper.totalQuestions} questions`, paper.durationMinutes > 0 && `${paper.durationMinutes} min`].filter(Boolean).join(' · ');
+            return <PictureCard key={paperId} index={index} to={`/exam/${paperId}`} img={paper.img} fallback={seriesInfo?.img}
+              title={paper.title} note={paper.syllabus || paper.desc} meta={facts} action="Start" />;
           })}</div>
         )}
       </PageContainer>

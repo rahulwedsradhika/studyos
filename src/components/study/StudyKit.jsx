@@ -24,11 +24,18 @@ export function SectionHead({ id, title, link, action }) {
   </div>;
 }
 
-/** 16:9 picture; without one (or if it fails to load) a plain cover with the title. */
-export function Banner({ img, title }) {
-  const [failed, setFailed] = useState(false);
-  const source = resolveAssetUrl(img);
-  if (source && !failed) return <div className="cb"><img src={source} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} /></div>;
+/** 16:9 banner. Another shape is shown whole on a blurred copy of itself. When `img` is missing or broken
+ *  `fallback` is used (the chapter's or series' own banner), then a plain cover with the title. */
+export function Banner({ img, fallback, title }) {
+  const [failed, setFailed] = useState([]);
+  const [whole, setWhole] = useState('');
+  const source = [img, fallback].map(value => resolveAssetUrl(value)).find(value => value && !failed.includes(value));
+  if (source) return <div className="cb">
+    {whole === source && <img className="cb-blur" src={source} alt="" aria-hidden="true" />}
+    <img className={whole === source ? 'is-whole' : undefined} src={source} alt="" loading="lazy" decoding="async"
+      onLoad={event => { const { naturalWidth: w, naturalHeight: h } = event.currentTarget; if (h && Math.abs(w / h - 16 / 9) > 0.08) setWhole(source); }}
+      onError={() => setFailed(list => [...list, source])} />
+  </div>;
   return <div className="cb cb-house" aria-hidden="true">
     <svg className="cb-leaf" viewBox="0 0 120 120"><path d="M20 104C20 52 52 18 106 14c-2 54-36 88-86 90Zm0 0 58-58" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /></svg>
     <span className="cb-title">{title}</span>
@@ -36,12 +43,12 @@ export function Banner({ img, title }) {
 }
 
 /** The whole card is one link. */
-export function PictureCard({ to, img, eyebrow, title, note, meta, action = 'Open', index = 0 }) {
+export function PictureCard({ to, onClick, img, fallback, eyebrow, title, note, meta, action = 'Open', index = 0 }) {
   return <article className="cc ap-rise" style={{ '--i': Math.min(index, 8) }}>
-    <Banner img={img} title={title} />
+    <Banner img={img} fallback={fallback} title={title} />
     <div className="cc-body">
       {eyebrow && <p className="cc-eyebrow">{eyebrow}</p>}
-      <h3 className="cc-title"><Link to={to} className="cc-link">{title}</Link></h3>
+      <h3 className="cc-title">{to ? <Link to={to} className="cc-link">{title}</Link> : <button type="button" className="cc-link" onClick={onClick}>{title}</button>}</h3>
       {note && <p className="cc-note">{note}</p>}
       <div className="cc-foot"><span className="cc-meta">{meta}</span><span className="cc-go">{action} <ChevronRight size={15} aria-hidden="true" /></span></div>
     </div>
@@ -49,11 +56,9 @@ export function PictureCard({ to, img, eyebrow, title, note, meta, action = 'Ope
 }
 
 /** A list row with a small picture, number or icon in front. */
-export function Row({ to, onClick, img, icon: Icon, number, tone = 'lec', title, note, end, current = false, index = 0 }) {
-  const [failed, setFailed] = useState(false);
-  const source = img && !failed ? resolveAssetUrl(img) : '';
+export function Row({ to, onClick, img, fallback, icon: Icon, number, tone = 'lec', title, note, end, current = false, index = 0 }) {
   const inner = <>
-    {source ? <img className="fd-icon" src={source} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
+    {img || fallback ? <span className="fd-thumb"><Banner img={img} fallback={fallback} title={title} /></span>
       : <span className={`fd-icon is-auto is-${tone}`} aria-hidden="true">{Icon ? <Icon size={20} /> : number}</span>}
     <span className="fd-text"><span className="fd-title">{title}</span>{note && <span className="fd-sub">{note}</span>}</span>
     <span className="fd-end" aria-hidden="true">{end || <ChevronRight size={18} />}</span>

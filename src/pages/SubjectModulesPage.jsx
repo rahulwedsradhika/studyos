@@ -61,7 +61,7 @@ export default function SubjectModulesPage() {
           <div className="pc-grid">{subjects.map((subject, index) => {
             const subjectId = subject._id || subject.id;
             const chapters = subject.chapterCount || subject.chaptersCount || 0;
-            return <PictureCard key={subjectId} index={index} to={`/chapters/${subjectId}`} img={subjectImageSource(subject.img)}
+            return <PictureCard key={subjectId} index={index} to={`/chapters/${subjectId}`} img={subjectImageSource(subject.img)} fallback={course?.img}
               title={subject.name} note={subject.desc || subject.detail} meta={chapters > 0 ? `${chapters} chapters` : ''} action="Open" />;
           })}</div>
         )}

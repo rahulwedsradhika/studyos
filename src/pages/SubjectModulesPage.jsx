@@ -4,6 +4,7 @@ import { useParams, Link } from 'react-router-dom';
 import { BookOpen, ChevronRight, ArrowLeft, ArrowRight, Layers } from 'lucide-react';
 import StudentAppShell from '../components/StudentAppShell';
 import PageContainer from '../components/shell/PageContainer';
+import { CardSkeleton } from '../components/Skeleton';
 import SubjectArtwork from '../components/SubjectArtwork';
 import { resolveAssetUrl } from '../services/apiBase';
 
@@ -78,10 +79,7 @@ export default function SubjectModulesPage() {
 
         {/* 3-Column Subject Cards Grid */}
         {loading ? (
-          <div className="text-center py-5">
-            <div className="spinner-border" style={{ color: 'var(--brand-terracotta)', width: '2rem', height: '2rem' }} role="status"></div>
-            <p style={{ color: 'var(--text-muted)', marginTop: '0.5rem', fontSize: '0.85rem' }}>Loading subject curriculum...</p>
-          </div>
+          <CardSkeleton count={6} label="Loading subjects" />
         ) : subjects.length === 0 && !(course?.linkedTestSeries?.length > 0) ? (
           <div className="editorial-card text-center p-5" style={{ maxWidth: '480px', margin: '2rem auto' }}>
             <BookOpen size={36} color="var(--brand-terracotta)" style={{ margin: '0 auto 1rem auto' }} />

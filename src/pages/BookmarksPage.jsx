@@ -5,6 +5,7 @@ import { Bookmark, Search, Trash2, ArrowRight } from 'lucide-react';
 import StudentAppShell from '../components/StudentAppShell';
 import PageContainer from '../components/shell/PageContainer';
 import { useApp } from '../context/AppContext';
+import { ListSkeleton } from '../components/Skeleton';
 import '../styles/savedQuestions.css';
 
 // Saved content is shown as text; provider markup never becomes executable HTML.
@@ -45,7 +46,7 @@ export default function BookmarksPage() {
       <h1 style={{ fontSize: '1.75rem', fontWeight: 700, color: 'var(--text-primary)' }}>Saved Questions</h1>
       <p style={{ color: 'var(--text-secondary)' }}>Questions you bookmark during tests, collected for your revision.</p>
     </div>
-    {bookmarksLoading ? <p role="status">Loading your saved questions…</p> : bookmarksError ? <div role="alert" className="editorial-card p-4">{bookmarksError}</div> : bookmarks.length === 0 ?
+    {bookmarksLoading ? <ListSkeleton rows={5} label="Loading your saved questions" /> : bookmarksError ? <div role="alert" className="editorial-card p-4">{bookmarksError}</div> : bookmarks.length === 0 ?
       <div className="editorial-card p-5 text-center" style={{ maxWidth: 540, margin: '3rem auto' }}>
         <Bookmark size={32} className="mb-3" style={{ color: 'var(--brand-terracotta)' }} />
         <h2 className="h4">No saved questions yet</h2>

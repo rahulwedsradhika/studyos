@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import StudentAppShell from '../components/StudentAppShell';
 import PageContainer from '../components/shell/PageContainer';
+import { CardSkeleton } from '../components/Skeleton';
 import { useAuth } from '../context/AuthContext';
 import { resolveAssetUrl } from '../services/apiBase';
 
@@ -20,27 +21,25 @@ export default function DashboardPage() {
   const [courses, setCourses] = useState([]);
   const [testSeries, setTestSeries] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [testsLoading, setTestsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
 
   const loadDashboard = () => {
     setLoading(true);
     setLoadError(false);
-    Promise.all([
-      fetch('/api/course').then(r => r.json()).catch(() => ({ status: false })),
-      fetch('/api/student/myTestSeries?summary=1').then(r => r.json()).catch(() => ({ status: false }))
-    ])
-      .then(([cRes, tRes]) => {
-        if (cRes?.status && Array.isArray(cRes.data)) {
-          setCourses(cRes.data);
-        }
-        if (tRes?.status && Array.isArray(tRes.data)) {
-          setTestSeries(tRes.data);
-        }
-        if (!cRes?.status && !tRes?.status) {
-          setLoadError(true);
-        }
-      })
-      .finally(() => setLoading(false));
+    setTestsLoading(true);
+    const read = url => fetch(url).then(r => r.json()).catch(() => ({ status: false }));
+    const coursesDone = read('/api/course').then(res => {
+      if (res?.status && Array.isArray(res.data)) setCourses(res.data);
+      setLoading(false);
+      return Boolean(res?.status);
+    });
+    const testsDone = read('/api/student/myTestSeries?summary=1').then(res => {
+      if (res?.status && Array.isArray(res.data)) setTestSeries(res.data);
+      setTestsLoading(false);
+      return Boolean(res?.status);
+    });
+    Promise.all([coursesDone, testsDone]).then(results => setLoadError(!results.some(Boolean)));
   };
 
   useEffect(() => {
@@ -70,6 +69,13 @@ export default function DashboardPage() {
         <InstallAppButton compact />
         <StudentActivity />
 
+        {loadError && (
+          <div role="alert" className="editorial-card p-4 mb-4 d-flex align-items-center justify-content-between gap-3 flex-wrap">
+            <span>Your courses and tests could not be loaded.</span>
+            <button type="button" className="editorial-btn editorial-btn-secondary" onClick={loadDashboard}>Try again</button>
+          </div>
+        )}
+
         {/* 3. My Academic Courses (Compact, Proportional Cards) */}
         <div style={{ marginBottom: '3rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
@@ -92,10 +98,7 @@ export default function DashboardPage() {
           </div>
 
           {loading ? (
-            <div className="text-center py-4">
-              <div className="spinner-border" style={{ color: 'var(--brand-terracotta)', width: '2rem', height: '2rem' }} role="status"></div>
-              <p style={{ color: 'var(--text-muted)', marginTop: '0.5rem', fontSize: '0.85rem' }}>Loading academic programs...</p>
-            </div>
+            <CardSkeleton count={3} label="Loading courses" />
           ) : (
             <div className="row g-3 g-md-4">
               {courses.slice(0, 3).map((c) => {
@@ -183,6 +186,7 @@ export default function DashboardPage() {
             </Link>
           </div>
 
+          {testsLoading && <CardSkeleton count={3} label="Loading test series" />}
           <div className="row g-3 g-md-4">
             {testSeries.slice(0, 3).map((ts) => {
               const tsImg = resolveAssetUrl(ts.img || 'upload/1777645990779_29.png');

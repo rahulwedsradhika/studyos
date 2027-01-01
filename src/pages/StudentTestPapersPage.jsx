@@ -4,6 +4,7 @@ import { useParams, Link } from 'react-router-dom';
 import { GraduationCap, ChevronRight, ArrowLeft, Play, Clock, Target } from 'lucide-react';
 import StudentAppShell from '../components/StudentAppShell';
 import PageContainer from '../components/shell/PageContainer';
+import { CardSkeleton } from '../components/Skeleton';
 
 export default function StudentTestPapersPage() {
   const { id: seriesId } = useParams();
@@ -65,10 +66,7 @@ export default function StudentTestPapersPage() {
 
         {/* Papers Grid */}
         {loading ? (
-          <div className="text-center py-5">
-            <div className="spinner-border" style={{ color: 'var(--brand-terracotta)', width: '2rem', height: '2rem' }} role="status"></div>
-            <p style={{ color: 'var(--text-muted)', marginTop: '0.5rem', fontSize: '0.85rem' }}>Loading test papers...</p>
-          </div>
+          <CardSkeleton count={6} picture={false} label="Loading test papers" />
         ) : papers.length === 0 ? (
           <div className="editorial-card text-center p-5" style={{ maxWidth: '480px', margin: '2rem auto' }}>
             <GraduationCap size={36} color="var(--brand-terracotta)" style={{ margin: '0 auto 1rem auto' }} />

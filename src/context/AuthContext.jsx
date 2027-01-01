@@ -2,14 +2,24 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import { supabase } from '../services/supabaseClient';
 import {readApiResponse} from '../services/apiResponse';
 import { resolveApiUrl } from '../services/apiBase';
+import { readSession, saveSession, clearSession } from '../services/sessionSnapshot';
 
 const AuthContext = createContext();
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [membership, setMembership] = useState(null);
-  const [studentState, setStudentState] = useState('anonymous');
-  const [loading, setLoading] = useState(true);
+  // A returning student starts from the last confirmed session; the server re-checks it right away.
+  const [start] = useState(() => {
+    try {
+      const token = localStorage.getItem('ayur_admin_token') || localStorage.getItem('ayur_auth_token');
+      return { token, session: readSession(localStorage, token) };
+    } catch { return { token: null, session: null }; }
+  });
+  const [user, setUser] = useState(start.session?.student || null);
+  const [membership, setMembership] = useState(start.session?.membership || null);
+  const [studentState, setStudentState] = useState(start.session?.studentState || 'anonymous');
+  const [loading, setLoading] = useState(Boolean(start.token) && !start.session);
+  // True when a sign-in exists but the server could not be asked about it.
+  const [unreachable, setUnreachable] = useState(false);
   const [error, setError] = useState(null);
 
   // Persisted plan selection across onboarding & redirects
@@ -35,6 +45,8 @@ export function AuthProvider({ children }) {
   const refreshStudentState = useCallback(async () => {
     const token = localStorage.getItem('ayur_admin_token') || localStorage.getItem('ayur_auth_token');
     if (!token) {
+      clearSession(localStorage);
+      setUnreachable(false);
       setUser(null);
       setMembership(null);
       setStudentState('anonymous');
@@ -45,21 +57,28 @@ export function AuthProvider({ children }) {
     try {
       let res = null;
       for (let attempt = 0; attempt < 2; attempt++) {
-        res = await fetch(resolveApiUrl('/api/student/me', 'GET'), {
-          signal: AbortSignal.timeout(15000),
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        if (![429, 502, 503, 504].includes(res.status) || attempt === 1) break;
-        await new Promise(r => setTimeout(r, 400));
+        try {
+          res = await fetch(resolveApiUrl('/api/student/me', 'GET'), {
+            signal: AbortSignal.timeout(8000),
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (![429, 502, 503, 504].includes(res.status)) break;
+        } catch (err) {
+          if (attempt === 1) throw err;
+        }
+        if (attempt === 0) await new Promise(r => setTimeout(r, 400));
       }
       if (res.status === 401 || res.status === 403) {
         localStorage.removeItem('ayur_auth_token');
+        clearSession(localStorage);
+        setUnreachable(false);
         setUser(null);
         setMembership(null);
         setStudentState('anonymous');
         return null;
       }
       if (!res.ok) {
+        setUnreachable(true);
         return null;
       }
       const data = await readApiResponse(res);
@@ -67,10 +86,14 @@ export function AuthProvider({ children }) {
         setUser(data.student);
         setMembership(data.membership || null);
         setStudentState(data.studentState || 'anonymous');
+        setUnreachable(false);
+        saveSession(localStorage, token, data);
         localStorage.setItem('ayur_local_learner', JSON.stringify(data.student));
         return data;
       } else {
         localStorage.removeItem('ayur_auth_token');
+        clearSession(localStorage);
+        setUnreachable(false);
         setUser(null);
         setMembership(null);
         setStudentState('anonymous');
@@ -78,6 +101,7 @@ export function AuthProvider({ children }) {
       }
     } catch (err) {
       console.error('Failed to sync student state:', err);
+      setUnreachable(true);
       return null;
     } finally {
       setLoading(false);
@@ -281,6 +305,8 @@ export function AuthProvider({ children }) {
     if(token){try{await fetch('/api/auth/logout',{method:'POST',headers:{Authorization:`Bearer ${token}`}});}catch{}}
     localStorage.removeItem('ayur_auth_token');
     localStorage.removeItem('ayur_local_learner');
+    clearSession(localStorage);
+    setUnreachable(false);
     setUser(null);
     setMembership(null);
     setStudentState('anonymous');
@@ -301,6 +327,7 @@ export function AuthProvider({ children }) {
         selectedPlan,
         setSelectedPlan,
         loading,
+        unreachable,
         error,
         loginWithPassword,
         sendEmailOtp,

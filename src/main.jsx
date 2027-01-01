@@ -8,8 +8,10 @@ import './styles/theme.css';
 import './styles/authForms.css';
 import { ThemeProvider } from './context/ThemeContext';
 import { registerAppWorker } from './services/pwaInstall';
+import { checkDirectRoute } from './services/apiBase';
 
 registerAppWorker();
+checkDirectRoute();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

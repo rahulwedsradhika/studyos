@@ -29,6 +29,7 @@ import {
 import { resolveApiUrl } from '../../services/apiBase';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import PageLoader from '../PageLoader';
 import '../../styles/adminDesignSystem.css';
 
 export default function AdminProtectedLayout({ children, title = 'Administration' }) {
@@ -105,13 +106,7 @@ export default function AdminProtectedLayout({ children, title = 'Administration
   }, [isAuthenticated]);
 
   if (loading) {
-    return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--admin-bg-base)' }}>
-        <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: '0.9rem', color: 'var(--admin-text-secondary)', fontWeight: 600 }}>Loading administration…</div>
-        </div>
-      </div>
-    );
+    return <PageLoader label="Opening administration" />;
   }
 
   if (!isAuthenticated) return null;

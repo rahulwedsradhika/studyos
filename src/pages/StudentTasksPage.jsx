@@ -5,6 +5,7 @@ import StudentAppShell from '../components/shell/StudentAppShell';
 import PageContainer from '../components/shell/PageContainer';
 import { studentFetch } from '../services/studentFetch';
 import { useAuth } from '../context/AuthContext';
+import { ListSkeleton } from '../components/Skeleton';
 import '../styles/simpleStudentTasks.css';
 
 const categories = ['Reading', 'Lecture', 'Revision', 'Test', 'Other'];
@@ -95,7 +96,7 @@ export default function StudentTasksPage() {
         <button className="editorial-btn editorial-btn-primary" type="submit"><Plus size={17} />{busy ? 'Saving…' : 'Add'}</button>
       </fieldset></form>
     </section>
-    {loading ? <p role="status" className="text-center p-4">Loading your tasks…</p> : tasks.length ? <section className="editorial-card simple-task-checklist p-4">
+    {loading ? <ListSkeleton rows={4} label="Loading your tasks" /> : tasks.length ? <section className="editorial-card simple-task-checklist p-4">
       <div className="d-flex justify-content-between align-items-center mb-3 gap-3"><div><h2 className="mb-1">Your checklist <span className="simple-task-count">{tasks.length}</span></h2><p className="simple-task-checklist-hint" role="status">{pendingTask ? 'Saving your progress…' : completed === tasks.length ? 'A little effort, a real achievement. Well done.' : 'Small targets. Steady progress.'}</p></div>{completed > 0 && <button type="button" className="simple-task-text-button" disabled={busy} onClick={clearCompleted}>Clear completed</button>}</div>
       <div className="d-flex flex-column gap-2">{tasks.map(task => <div className={`simple-task-row ${task.done ? 'is-done' : ''} ${pendingTask === task.id ? 'is-saving' : ''}`} aria-busy={pendingTask === task.id} key={task.id}>
         <label className="simple-task-label"><span className="simple-task-checkbox"><input type="checkbox" aria-label={`Mark ${task.title} ${task.done ? 'incomplete' : 'complete'}`} checked={task.done} disabled={busy} onChange={() => toggle(task)} /><span className="simple-task-check-mark" aria-hidden="true"><Check size={17} strokeWidth={2.5}/></span></span><span className="simple-task-copy"><span className="simple-task-title">{task.title}</span><span className="simple-task-category">{task.category}{task.done && <span className="simple-task-done-label"> · Completed</span>}</span></span></label>

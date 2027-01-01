@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { GraduationCap, ChevronRight, ArrowRight } from 'lucide-react';
 import StudentAppShell from '../components/StudentAppShell';
 import PageContainer from '../components/shell/PageContainer';
+import { CardSkeleton } from '../components/Skeleton';
 import { resolveAssetUrl } from '../services/apiBase';
 
 export default function StudentTestSeriesPage() {
@@ -64,10 +65,7 @@ export default function StudentTestSeriesPage() {
 
         {/* Series Grid */}
         {loading ? (
-          <div className="text-center py-5">
-            <div className="spinner-border" style={{ color: 'var(--brand-terracotta)', width: '2rem', height: '2rem' }} role="status"></div>
-            <p style={{ color: 'var(--text-muted)', marginTop: '0.5rem', fontSize: '0.85rem' }}>Loading authentic test series...</p>
-          </div>
+          <CardSkeleton count={6} label="Loading test series" />
         ) : loadError && seriesList.length === 0 ? (
           <div className="editorial-card text-center p-5" style={{ maxWidth: '480px', margin: '2rem auto' }}>
             <GraduationCap size={36} color="var(--brand-terracotta)" style={{ margin: '0 auto 1rem auto' }} />

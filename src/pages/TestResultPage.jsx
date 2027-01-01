@@ -6,6 +6,7 @@ import StudentAppShell from '../components/shell/StudentAppShell';
 import PageContainer from '../components/shell/PageContainer';
 import RichText from '../components/RichText';
 import { useApp } from '../context/AppContext';
+import { ListSkeleton } from '../components/Skeleton';
 
 export default function TestResultPage() {
   const { bookmarks, toggleBookmark } = useApp();
@@ -32,7 +33,7 @@ export default function TestResultPage() {
   const paperTitle = saved?.paperTitle || location.state?.paperTitle || 'Test Result';
   const [filter, setFilter] = useState('all'); // 'all' | 'correct' | 'incorrect' | 'unattempted'
 
-  if (loading || fetchError) return <StudentAppShell><PageContainer><p role="status">{fetchError || 'Loading test result…'}</p></PageContainer></StudentAppShell>;
+  if (loading || fetchError) return <StudentAppShell><PageContainer>{fetchError ? <p role="alert">{fetchError}</p> : <ListSkeleton rows={5} label="Loading your test result" />}</PageContainer></StudentAppShell>;
 
   if (!result) {
     return (

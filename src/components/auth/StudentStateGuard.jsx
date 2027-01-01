@@ -1,22 +1,22 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { Lock, ArrowRight, ShieldAlert, Sparkles, RefreshCw } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import PageLoader, { ConnectionProblem } from '../PageLoader';
 
 export default function StudentStateGuard({ children, allowExpired = false }) {
-  const { user, membership, studentState, loading } = useAuth();
+  const { user, membership, studentState, loading, unreachable, refreshStudentState } = useAuth();
+  const [retrying, setRetrying] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
 
   if (loading) {
-    return (
-      <div style={{ minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-secondary)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-          <RefreshCw size={18} className="spin-animation" />
-          <span>Verifying student membership state...</span>
-        </div>
-      </div>
-    );
+    return <PageLoader label="Checking your account" />;
+  }
+
+  // Signed in, but the server did not answer: offer a retry instead of a new sign-in.
+  if (!user && unreachable) {
+    return <ConnectionProblem busy={retrying} onRetry={async () => { setRetrying(true); await refreshStudentState(); setRetrying(false); }} />;
   }
 
   // 1. Anonymous visitor -> straight to sign-in, then back to this page

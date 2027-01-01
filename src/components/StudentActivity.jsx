@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Play, Clock, GraduationCap, ArrowUpRight, History, Trophy } from 'lucide-react';
 import { studentFetch } from '../services/studentFetch';
+import { ListSkeleton } from './Skeleton';
 import '../styles/studentActivity.css';
 
 const lectureLink = item => `/lesson/${encodeURIComponent(item.chapter_id)}?lecture=${encodeURIComponent(item.lecture_id)}`;
@@ -29,7 +30,7 @@ export default function StudentActivity() {
     };
   }, []);
   if (error) return <div role="status" className="editorial-card p-4 mb-4 d-flex align-items-center justify-content-between gap-3 flex-wrap"><span>Your learning history could not be loaded.</span><button type="button" className="editorial-btn editorial-btn-secondary" onClick={() => { setError(false); setActivity(null); window.dispatchEvent(new Event('student-activity-saved')); }}>Retry</button></div>;
-  if (!activity) return <p role="status" className="mb-4">Loading your learning history…</p>;
+  if (!activity) return <ListSkeleton rows={2} label="Loading your learning history" />;
   const latestLecture = activity.lectures[0];
   const latestTest = activity.tests[0];
   return (

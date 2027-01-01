@@ -4,6 +4,7 @@ import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { BookOpen, ChevronRight, Search, X, CheckCircle2, ArrowLeft } from 'lucide-react';
 import StudentAppShell from '../components/StudentAppShell';
 import PageContainer from '../components/shell/PageContainer';
+import { CardSkeleton } from '../components/Skeleton';
 import '../styles/sthanaSelection.css';
 
 export default function ChapterLessonsPage() {
@@ -143,10 +144,7 @@ export default function ChapterLessonsPage() {
 
         {/* Content */}
         {loading ? (
-          <div className="text-center py-5">
-            <div className="spinner-border" style={{ color: 'var(--brand-terracotta)', width: '2rem', height: '2rem' }} role="status"></div>
-            <p style={{ color: 'var(--text-muted)', marginTop: '0.5rem', fontSize: '0.85rem' }}>Loading Sthana sections and Adhyayas...</p>
-          </div>
+          <CardSkeleton count={6} picture={false} label="Loading chapters" />
         ) : !selectedSthana ? (
           <div className="row g-4">
             {selectedSthanaId && <p role="status">This Sthana is no longer available. Choose another section below.</p>}

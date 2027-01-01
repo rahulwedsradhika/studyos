@@ -14,6 +14,37 @@
   <meta name="referrer" content="no-referrer">
   <link rel="icon" type="image/png" href="/favicon.png">
   
+  <script>
+    // Right colours from the first moment, before the app has loaded.
+    (function(){try{var t=localStorage.getItem("ayur_theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);if(localStorage.getItem("ayur_pref_reduce_motion")==="true")document.documentElement.setAttribute("data-reduce-motion","true")}catch(e){}})();
+  </script>
+  <style>
+    html{--ld-bg:#f8f7f4;--ld-page:#fffefc;--ld-line:#d9d3ca;--ld-cover:#2344c5;--ld-ink:#37322e;background:var(--ld-bg)}
+    html[data-theme="dark"]{--ld-bg:#151617;--ld-page:#eceae6;--ld-line:#bdb7ae;--ld-cover:#3b63f0;--ld-ink:#f0ece6}
+    .ld{min-height:min(100vh,100dvh);padding:24px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;font-family:Inter,system-ui,sans-serif;color:var(--ld-ink);animation:ld-in .35s ease .12s both}
+    .ld-book{position:relative;width:132px;height:84px;perspective:620px;animation:ld-float 2.8s ease-in-out infinite}
+    .ld-book::before{content:"";position:absolute;inset:-5px -7px -7px;border-radius:9px;background:var(--ld-cover);box-shadow:0 18px 30px -14px var(--ld-cover)}
+    .ld-book i{position:absolute;top:0;left:50%;width:50%;height:100%;box-sizing:border-box;border-radius:2px 7px 7px 2px;transform-origin:left center;backface-visibility:visible;border:1px solid var(--ld-line);background:repeating-linear-gradient(var(--ld-page) 0 9px,var(--ld-line) 9px 11px) content-box,var(--ld-page);padding:13px 10px 12px}
+    .ld-book i:nth-child(1){transform:rotateY(-180deg)}
+    .ld-book i:nth-child(n+3){animation:ld-turn 2.1s cubic-bezier(.45,.05,.4,1) infinite}
+    .ld-book i:nth-child(4){animation-delay:.28s}
+    .ld-book i:nth-child(5){animation-delay:.56s}
+    .ld-text{margin:0;font-size:16px;font-weight:600;letter-spacing:.01em}
+    .ld-dots b{font-weight:700;animation:ld-dot 1.2s infinite}
+    .ld-dots b:nth-child(2){animation-delay:.18s}.ld-dots b:nth-child(3){animation-delay:.36s}
+    .ld-slow{animation:ld-in .35s ease both;font-size:14px}
+    .ld-slow p{margin:0 0 12px}
+    .ld-slow button{font:inherit;font-weight:600;min-height:44px;padding:10px 22px;border:0;border-radius:10px;background:#2344c5;color:#fff;cursor:pointer}
+    .ld-slow button:focus-visible{outline:3px solid #8aa4ff;outline-offset:2px}
+    .ld-slow button:disabled{opacity:.65}
+    .ld-still .ld-book{animation:none}
+    @keyframes ld-turn{0%{transform:rotateY(0);z-index:3}45%{z-index:3}60%,100%{transform:rotateY(-180deg);z-index:1}88%{opacity:1}100%{opacity:0}}
+    @keyframes ld-float{50%{transform:translateY(-6px)}}
+    @keyframes ld-dot{0%,60%,100%{opacity:.2}30%{opacity:1}}
+    @keyframes ld-in{from{opacity:0}}
+    [data-reduce-motion="true"] .ld-book,[data-reduce-motion="true"] .ld-book i:nth-child(n+3){animation:none}
+    @media (prefers-reduced-motion:reduce){.ld-book,.ld-book i:nth-child(n+3){animation:none}}
+  </style>
   <!-- Portal compatibility styles are loaded only on classroom/admin routes. -->
   <meta name="portal-style-slot">
   <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -26,7 +57,7 @@
       window.location.replace('/#' + window.location.pathname + window.location.search);
     }
   </script>
-  <div id="root"></div>
+  <div id="root"><div class="ld" role="status"><div class="ld-book" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p class="ld-text">Opening your page<span class="ld-dots" aria-hidden="true"><b>.</b><b>.</b><b>.</b></span></p></div></div>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>

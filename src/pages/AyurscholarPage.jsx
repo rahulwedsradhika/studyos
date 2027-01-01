@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Lock, ArrowLeft, ArrowLeftRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import PageLoader from '../components/PageLoader';
 import StudentAppShell from '../components/shell/StudentAppShell';
 
 export default function AyurscholarPage() {
@@ -46,11 +47,7 @@ export default function AyurscholarPage() {
   };
 
   if (loading) {
-    return (
-      <div className="d-flex align-items-center justify-content-center" style={{ minHeight: '100dvh', background: '#f8fafc' }}>
-        <div className="text-muted">Loading AyuScholar...</div>
-      </div>
-    );
+    return <PageLoader label="Opening AyuScholar" />;
   }
 
   if (!user?.ayurscholarEnabled) {

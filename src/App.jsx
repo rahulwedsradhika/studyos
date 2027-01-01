@@ -1,5 +1,8 @@
 import PortalStyleGate from './components/PortalStyleGate';
-const AdminLiveClassesPage = lazy(() => import('./pages/admin/AdminLiveClassesPage'));
+import PageLoader from './components/PageLoader';
+import { loadPageFile, isPageFileError, mayAutoReload } from './services/pageLoading';
+import { prefetchPortalStyles } from './services/portalStyles';
+const AdminLiveClassesPage = lazyPage(() => import('./pages/admin/AdminLiveClassesPage'));
 import React, { useEffect, lazy, Suspense } from 'react';
 import { HashRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
@@ -8,55 +11,85 @@ import { AdminAuthProvider } from './context/AdminAuthContext';
 import Toast from './components/Toast';
 
 // Auth pages (there is no public home page; "/" opens sign-in)
-const LoginPage = lazy(() => import('./pages/LoginPage'));
-const RegisterPage = lazy(() => import('./pages/RegisterPage'));
-const OnboardingPage = lazy(() => import('./pages/OnboardingPage'));
-const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
-const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
+const LoginPage = lazyPage(() => import('./pages/LoginPage'));
+const RegisterPage = lazyPage(() => import('./pages/RegisterPage'));
+const OnboardingPage = lazyPage(() => import('./pages/OnboardingPage'));
+const ForgotPasswordPage = lazyPage(() => import('./pages/ForgotPasswordPage'));
+const ResetPasswordPage = lazyPage(() => import('./pages/ResetPasswordPage'));
 import ProtectedRoute from './components/auth/ProtectedRoute';
-const PaymentStatusPage = lazy(() => import('./pages/PaymentStatusPage'));
+const PaymentStatusPage = lazyPage(() => import('./pages/PaymentStatusPage'));
 import EnrollmentGate from './components/auth/EnrollmentGate';
 
 // Admin System Pages (V3 Premium Management)
-const AdminProtectedLayout = lazy(() => import('./components/admin/AdminProtectedLayout'));
-const AdminLoginPage = lazy(() => import('./pages/admin/AdminLoginPage'));
-const AdminOnboardingPage = lazy(() => import('./pages/admin/AdminOnboardingPage'));
-const AdminAccessPage = lazy(() => import('./pages/admin/AdminAccessPage'));
-const AdminDashboardOverview = lazy(() => import('./pages/admin/AdminDashboardOverview'));
-const AdminStudentDirectory = lazy(() => import('./pages/admin/AdminStudentDirectory'));
-const AdminMembershipPlans = lazy(() => import('./pages/admin/AdminMembershipPlans'));
-const AdminPaymentSettings = lazy(() => import('./pages/admin/AdminPaymentSettings'));
-const AdminPaymentReconciliation = lazy(() => import('./pages/admin/AdminPaymentReconciliation'));
-const AdminPaymentGateway = lazy(() => import('./pages/admin/AdminPaymentGateway'));
-const AdminSupabaseDiagnostics = lazy(() => import('./pages/admin/AdminSupabaseDiagnostics'));
-const AdminReportsAndExports = lazy(() => import('./pages/admin/AdminReportsAndExports'));
-const AdminEmailCenter = lazy(() => import('./pages/admin/AdminEmailCenter'));
-const AdminGoogleLoginSettings = lazy(() => import('./pages/admin/AdminGoogleLoginSettings'));
-const AdminDemoLinks = lazy(() => import('./pages/admin/AdminDemoLinks'));
-const DemoAccessPage = lazy(() => import('./pages/DemoAccessPage'));
+const AdminProtectedLayout = lazyPage(() => import('./components/admin/AdminProtectedLayout'));
+const AdminLoginPage = lazyPage(() => import('./pages/admin/AdminLoginPage'));
+const AdminOnboardingPage = lazyPage(() => import('./pages/admin/AdminOnboardingPage'));
+const AdminAccessPage = lazyPage(() => import('./pages/admin/AdminAccessPage'));
+const AdminDashboardOverview = lazyPage(() => import('./pages/admin/AdminDashboardOverview'));
+const AdminStudentDirectory = lazyPage(() => import('./pages/admin/AdminStudentDirectory'));
+const AdminMembershipPlans = lazyPage(() => import('./pages/admin/AdminMembershipPlans'));
+const AdminPaymentSettings = lazyPage(() => import('./pages/admin/AdminPaymentSettings'));
+const AdminPaymentReconciliation = lazyPage(() => import('./pages/admin/AdminPaymentReconciliation'));
+const AdminPaymentGateway = lazyPage(() => import('./pages/admin/AdminPaymentGateway'));
+const AdminSupabaseDiagnostics = lazyPage(() => import('./pages/admin/AdminSupabaseDiagnostics'));
+const AdminReportsAndExports = lazyPage(() => import('./pages/admin/AdminReportsAndExports'));
+const AdminEmailCenter = lazyPage(() => import('./pages/admin/AdminEmailCenter'));
+const AdminGoogleLoginSettings = lazyPage(() => import('./pages/admin/AdminGoogleLoginSettings'));
+const AdminDemoLinks = lazyPage(() => import('./pages/admin/AdminDemoLinks'));
+const DemoAccessPage = lazyPage(() => import('./pages/DemoAccessPage'));
 
 // Student Educational Pages
-const DashboardPage = lazy(() => import('./pages/DashboardPage'));
-const AyurscholarPage = lazy(() => import('./pages/AyurscholarPage'));
-const CoursesPage = lazy(() => import('./pages/CoursesPage'));
-const CourseDetailPage = lazy(() => import('./pages/CourseDetailPage'));
-const CourseCategoryPage = lazy(() => import('./pages/CourseCategoryPage'));
-const SubjectModulesPage = lazy(() => import('./pages/SubjectModulesPage'));
-const ChapterLessonsPage = lazy(() => import('./pages/ChapterLessonsPage'));
-const LessonViewPage = lazy(() => import('./pages/LessonViewPage'));
-const StudentTestSeriesPage = lazy(() => import('./pages/StudentTestSeriesPage'));
-const StudentTestPapersPage = lazy(() => import('./pages/StudentTestPapersPage'));
-const ExamEnginePage = lazy(() => import('./pages/ExamEnginePage'));
-const TestResultPage = lazy(() => import('./pages/TestResultPage'));
-const PerformancePage = lazy(() => import('./pages/PerformancePage'));
-const BookmarksPage = lazy(() => import('./pages/BookmarksPage'));
-const MorePage = lazy(() => import('./pages/MorePage'));
-const StudentTasksPage = lazy(() => import('./pages/StudentTasksPage'));
-const LearnLivePage = lazy(() => import('./pages/LearnLivePage'));
-const StudentProfilePage = lazy(() => import('./pages/StudentProfilePage'));
-const StudentMembershipPage = lazy(() => import('./pages/StudentMembershipPage'));
-const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+const DashboardPage = lazyPage(() => import('./pages/DashboardPage'));
+const AyurscholarPage = lazyPage(() => import('./pages/AyurscholarPage'));
+const CoursesPage = lazyPage(() => import('./pages/CoursesPage'));
+const CourseDetailPage = lazyPage(() => import('./pages/CourseDetailPage'));
+const CourseCategoryPage = lazyPage(() => import('./pages/CourseCategoryPage'));
+const SubjectModulesPage = lazyPage(() => import('./pages/SubjectModulesPage'));
+const ChapterLessonsPage = lazyPage(() => import('./pages/ChapterLessonsPage'));
+const LessonViewPage = lazyPage(() => import('./pages/LessonViewPage'));
+const StudentTestSeriesPage = lazyPage(() => import('./pages/StudentTestSeriesPage'));
+const StudentTestPapersPage = lazyPage(() => import('./pages/StudentTestPapersPage'));
+const ExamEnginePage = lazyPage(() => import('./pages/ExamEnginePage'));
+const TestResultPage = lazyPage(() => import('./pages/TestResultPage'));
+const PerformancePage = lazyPage(() => import('./pages/PerformancePage'));
+const BookmarksPage = lazyPage(() => import('./pages/BookmarksPage'));
+const MorePage = lazyPage(() => import('./pages/MorePage'));
+const StudentTasksPage = lazyPage(() => import('./pages/StudentTasksPage'));
+const LearnLivePage = lazyPage(() => import('./pages/LearnLivePage'));
+const StudentProfilePage = lazyPage(() => import('./pages/StudentProfilePage'));
+const StudentMembershipPage = lazyPage(() => import('./pages/StudentMembershipPage'));
+const SettingsPage = lazyPage(() => import('./pages/SettingsPage'));
 import CrumpledPaperBackground from './components/canvas/CrumpledPaperBackground';
+
+function lazyPage(load) {
+  const Page = lazy(() => loadPageFile(load));
+  Page.preload = load;
+  return Page;
+}
+
+// Start fetching the page a returning student is about to see, without waiting
+// for the account check; then quietly fetch the other main classroom pages.
+const MAIN_PAGES = [DashboardPage, CoursesPage, SubjectModulesPage, ChapterLessonsPage, LessonViewPage, StudentTestSeriesPage, StudentTestPapersPage];
+try {
+  const route = window.location.hash.replace(/^#/, '').split('?')[0];
+  if ((localStorage.getItem('ayur_auth_token') || localStorage.getItem('ayur_admin_token')) && ['', '/', '/app', '/dashboard', '/login'].includes(route)) DashboardPage.preload().catch(() => {});
+} catch {}
+
+let warmedUp = false;
+function WarmUp() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const link = navigator.connection;
+    if (warmedUp || pathname.startsWith('/admin') || link?.saveData || /2g/.test(link?.effectiveType || '')) return undefined;
+    const timer = setTimeout(async () => {
+      warmedUp = true;
+      prefetchPortalStyles(document);
+      for (const page of MAIN_PAGES) { try { await page.preload(); } catch { return; } }
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, [pathname]);
+  return null;
+}
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -67,9 +100,9 @@ function ScrollToTop() {
 }
 
 function StartRoute() {
-  const { user, loading } = useAuth();
-  if (loading) return <div role="status" style={{ padding: '3rem 1.5rem', textAlign: 'center', color: 'var(--text-primary)' }}>Opening your page…</div>;
-  return <Navigate to={user ? '/app' : '/login'} replace />;
+  const { user, loading, unreachable } = useAuth();
+  if (loading) return <PageLoader />;
+  return <Navigate to={user || unreachable ? '/app' : '/login'} replace />;
 }
 
 class RouteErrorBoundary extends React.Component {
@@ -81,11 +114,10 @@ class RouteErrorBoundary extends React.Component {
     return { hasError: true };
   }
   componentDidCatch(error) {
-    const msg = String(error?.message || '');
-    if (/chunk|dynamically imported module|loading css/i.test(msg) && !sessionStorage.getItem('ayur_chunk_reload')) {
-      sessionStorage.setItem('ayur_chunk_reload', '1');
-      window.location.reload();
-    }
+    if (isPageFileError(error) && mayAutoReload(sessionStorage)) window.location.reload();
+  }
+  componentDidUpdate(previous) {
+    if (this.state.hasError && previous.path !== this.props.path) this.setState({ hasError: false });
   }
   render() {
     if (this.state.hasError) {
@@ -93,12 +125,16 @@ class RouteErrorBoundary extends React.Component {
         <div role="alert" style={{ padding: '3rem 1.5rem', textAlign: 'center', color: 'var(--text-primary)' }}>
           <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.5rem' }}>Unable to load this view</h2>
           <p style={{ color: 'var(--text-secondary)', marginBottom: '1rem' }}>A new update may have been published. Reload to continue.</p>
-          <button type="button" className="editorial-btn editorial-btn-primary" onClick={() => window.location.reload()}>Reload Classroom</button>
+          <button type="button" className="editorial-btn editorial-btn-primary" onClick={() => window.location.reload()}>Reload</button>
         </div>
       );
     }
     return this.props.children;
   }
+}
+
+function PageErrorBoundary({ children }) {
+  return <RouteErrorBoundary path={useLocation().pathname}>{children}</RouteErrorBoundary>;
 }
 
 export default function App() {
@@ -108,12 +144,13 @@ export default function App() {
         <AppProvider>
           <HashRouter>
           <ScrollToTop />
+          <WarmUp />
           <CrumpledPaperBackground />
           <div className="app-viewport min-vh-100 d-flex flex-column" style={{ backgroundColor: 'transparent', position: 'relative', zIndex: 1 }}>
             <main className="flex-grow-1">
               <PortalStyleGate>
-              <RouteErrorBoundary>
-              <Suspense fallback={<div role="status" style={{padding: '3rem 1.5rem', textAlign: 'center', color: 'var(--text-primary)'}}>Opening your page…</div>}>
+              <PageErrorBoundary>
+              <Suspense fallback={<PageLoader />}>
               <Routes>
                 {/* ==========================================================
                     1. SIGN-IN & ACCOUNT ACCESS
@@ -246,7 +283,7 @@ export default function App() {
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
               </Suspense>
-              </RouteErrorBoundary>
+              </PageErrorBoundary>
               </PortalStyleGate>
             </main>
             <Toast />

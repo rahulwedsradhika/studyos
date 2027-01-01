@@ -5,6 +5,7 @@ import { BookOpen, Search, X, ChevronRight, Filter } from 'lucide-react';
 import StudentCourseCard from '../components/StudentCourseCard';
 import StudentAppShell from '../components/StudentAppShell';
 import PageContainer from '../components/shell/PageContainer';
+import { CardSkeleton } from '../components/Skeleton';
 
 export default function CoursesPage() {
   const [courses, setCourses] = useState([]);
@@ -147,10 +148,7 @@ export default function CoursesPage() {
 
         {/* Courses Grid */}
         {loading ? (
-          <div className="text-center py-5">
-            <div className="spinner-border" style={{ color: 'var(--brand-terracotta)', width: '2rem', height: '2rem' }} role="status"></div>
-            <p style={{ color: 'var(--text-muted)', marginTop: '0.5rem', fontSize: '0.85rem' }}>Loading authentic courses...</p>
-          </div>
+          <CardSkeleton count={6} label="Loading courses" />
         ) : loadError && courses.length === 0 ? (
           <div className="editorial-card text-center p-5" style={{ maxWidth: '480px', margin: '2rem auto' }}>
             <BookOpen size={36} color="var(--brand-terracotta)" style={{ margin: '0 auto 1rem auto' }} />

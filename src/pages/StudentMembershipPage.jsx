@@ -7,6 +7,7 @@ import PageContainer from '../components/shell/PageContainer';
 import { useAuth } from '../context/AuthContext';
 import { studentFetch } from '../services/studentFetch';
 import { loadRazorpayCheckout } from '../services/razorpayCheckout';
+import { ListSkeleton } from '../components/Skeleton';
 import '../styles/studentMembership.css';
 
 const date = value => value && Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleDateString('en-IN', {day:'numeric', month:'long', year:'numeric'}) : '—';
@@ -79,7 +80,7 @@ export default function StudentMembershipPage() {
     <header className="membership-heading"><span className="editorial-badge editorial-badge-terracotta"><ShieldCheck size={14}/> YOUR LEARNING MEMBERSHIP</span><h1>More clarity. More learning<span>.</span></h1><p>Your access, membership dates and payments in one place.</p></header>
     {error && <div role="alert" className="membership-alert">{error}<button type="button" disabled={Boolean(busy)} onClick={()=>setRetry(n=>n+1)}>Refresh status</button></div>}
     {notice && <p role="status" className="membership-alert membership-notice">{notice}</p>}
-    {loading ? <p role="status" className="p-4">Loading your membership…</p> : overview && <>
+    {loading ? <ListSkeleton rows={4} label="Loading your membership" /> : overview && <>
       <section className={`membership-pass ${overview.state==='active'?'is-active':''}`}>
         <div className="membership-pass-top"><span className="membership-state"><span/>{labels[overview.state]}</span><ShieldCheck size={30} strokeWidth={1.3}/></div>
         <div className="membership-pass-main"><div><span className="membership-eyebrow">PRATYAKSH AYURVEDA</span><h2>{overview.state==='administrator'?'Administrator access':membership?.name || 'Your learning account'}</h2><p>{overview.state==='active'?'Your classroom access is ready. Keep your learning momentum going.':overview.state==='expired'?'Renew your membership to return to your lectures, notes and tests.':overview.state==='administrator'?'Your account has classroom access through its administrator role.':'View your account and contact admissions for help with your access.'}</p></div>{overview.state==='active' && <div className="membership-days"><strong>{membership?.daysRemaining ?? '—'}</strong><span>days remaining</span></div>}</div>

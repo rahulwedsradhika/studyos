@@ -20,6 +20,7 @@ import VideoPlayer from '../components/VideoPlayer';
 import { saveLectureHistory } from '../services/lectureHistory';
 import StudentAppShell from '../components/StudentAppShell';
 import PageContainer from '../components/shell/PageContainer';
+import { LessonSkeleton } from '../components/Skeleton';
 
 export default function LessonViewPage() {
   const { subId, id } = useParams();
@@ -124,10 +125,7 @@ export default function LessonViewPage() {
         </div>
 
         {loading ? (
-          <div className="text-center py-5">
-            <div className="spinner-border" style={{ color: 'var(--brand-terracotta)', width: '2rem', height: '2rem' }} role="status"></div>
-            <p style={{ color: 'var(--text-muted)', marginTop: '0.5rem', fontSize: '0.85rem' }}>Loading classroom &amp; video lectures...</p>
-          </div>
+          <LessonSkeleton />
         ) : loadError ? (
           <div role="alert" className="editorial-card p-4" style={{ color: 'var(--text-primary)', background: 'var(--bg-surface)' }}>
             <h2 style={{ fontSize: 20 }}>Classroom content could not load</h2>

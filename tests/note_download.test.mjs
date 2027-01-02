@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mayDownload, noteFileName, saveWay } from '../src/services/noteDownload.js';
+import { canDownloadNotes, noteFileName, saveWay } from '../src/services/noteDownload.js';
 
 test('the file carries the title of the note, safe for every device', () => {
   assert.equal(noteFileName('Rasa Panchak'), 'Rasa Panchak.pdf');
@@ -17,10 +17,14 @@ test('the old brand name never gets into a file name, but the Ayurveda word Prat
   assert.equal(noteFileName('Pratyaksha Pramana'), 'Pratyaksha Pramana.pdf');
 });
 
-test('demo links and visitors cannot download', () => {
-  assert.equal(mayDownload('demo_abc.def'), false);
-  assert.equal(mayDownload(''), false);
-  assert.equal(mayDownload('eyJ.student'), true);
+test('students and demo links can download, visitors cannot', () => {
+  const before = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const signIn = token => Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: key => key === 'ayur_auth_token' ? token : null } });
+  try {
+    signIn('eyJ.student'); assert.equal(canDownloadNotes(), true);
+    signIn('demo_abc.def'); assert.equal(canDownloadNotes(), true);
+    signIn(null); assert.equal(canDownloadNotes(), false);
+  } finally { if (before) Object.defineProperty(globalThis, 'localStorage', before); else delete globalThis.localStorage; }
 });
 
 test('each browser saves the way it can', () => {

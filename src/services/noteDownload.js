@@ -16,10 +16,9 @@ export function noteFileName(title) {
   return `${name.trim() || 'Lecture notes'}.pdf`;
 }
 
-/** Demo links only read notes. */
-export const mayDownload = token => Boolean(token) && !String(token).startsWith('demo_');
 const signedIn = () => { try { return localStorage.getItem('ayur_admin_token') || localStorage.getItem('ayur_auth_token') || ''; } catch { return ''; } };
-export const canDownloadNotes = () => mayDownload(signedIn());
+/** Everyone who is signed in, demo links too; the server decides about each note. */
+export const canDownloadNotes = () => Boolean(signedIn());
 
 /**
  * How this browser can keep a file: 'file' = its own downloads, 'share' = the iPhone's "Save to Files" sheet,

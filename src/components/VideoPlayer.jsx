@@ -12,6 +12,7 @@ import {
   getCompatibleBunnyEmbedUrl,
 } from '../utils/appleVideoCompatibility';
 import { readBunnyPlayerEvent } from '../utils/embeddedVideoHealth';
+import { inTelegram } from '../services/telegram';
 
 /**
  * Apple touch devices open a no-referrer browser link; other devices stay embedded.
@@ -151,7 +152,7 @@ export default function VideoPlayer({
           <div className="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center p-3 text-center" style={{color:'#f5f3ef',gap:12}}>
             <a href={externalPlaybackUrl} target="_self" rel="noopener noreferrer" referrerPolicy="no-referrer"
               className="editorial-btn editorial-btn-primary" aria-label={'Play lecture in browser: '+title}>Play lecture in browser</a>
-            <p style={{color:'#d0cac2',fontSize:14,margin:0,maxWidth:420}}>Opens this lecture in the current browser tab. Use Back to return to your notes and next lesson.</p>
+            <p style={{color:'#d0cac2',fontSize:14,margin:0,maxWidth:420}}>{inTelegram() ? 'The lecture opens over this page. Close it to come back to your notes and next lesson.' : 'Opens this lecture in the current browser tab. Use Back to return to your notes and next lesson.'}</p>
           </div>
         ) : normalized.type === 'embed' && embeddedUrl ? (
           <iframe

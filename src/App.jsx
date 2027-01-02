@@ -1,4 +1,6 @@
 import './services/backGuard'; // before the router, so a running test can hold the Back button
+import { inTelegram } from './services/telegram'; // before the router, so Telegram's data is not read as a page
+import TelegramBridge from './components/TelegramBridge';
 import PortalStyleGate from './components/PortalStyleGate';
 import PageLoader from './components/PageLoader';
 import { loadPageFile, isPageFileError, mayAutoReload } from './services/pageLoading';
@@ -148,6 +150,7 @@ export default function App() {
           <HashRouter>
           <ScrollToTop />
           <WarmUp />
+          {inTelegram() && <TelegramBridge />}
           <StudentSoundEffects />
           <CrumpledPaperBackground />
           <div className="app-viewport min-vh-100 d-flex flex-column" style={{ backgroundColor: 'transparent', position: 'relative', zIndex: 1 }}>

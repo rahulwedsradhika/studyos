@@ -6,6 +6,12 @@
 /* A phone held sideways: keep the whole picture between the header and the menu. */
 @media (orientation:landscape) and (max-height:500px){.lp-stage .lf-frame.video-player-container{max-width:calc((100vh - 190px)*16/9)!important;min-height:0!important;margin-inline:auto}}
 
+/* Telegram on a phone may not offer the player's own full screen: turning the phone sideways fills the screen instead. */
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+  html.in-telegram:not(.nr-open) .lp-stage .lf-frame.video-player-container:has(>iframe){position:fixed!important;inset:0;z-index:5000;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;border-radius:0;aspect-ratio:auto}
+  html.in-telegram:not(.nr-open):has(.lp-stage .lf-frame>iframe) :is(.app-viewport,.app-viewport *:has(.lp-stage)){transform:none!important;animation:none!important;filter:none!important;z-index:auto!important;overflow:visible!important}
+  html.in-telegram:not(.nr-open):has(.lp-stage .lf-frame>iframe) body{overflow:hidden}
+}
 .lp-status{margin:.7rem 0 0;padding:.7rem .85rem;border:1px solid var(--border-strong);border-radius:12px;background:var(--bg-subtle);font-size:.84rem;color:var(--text-primary)}
 .lp-status button{padding:0;border:0;background:none;font-weight:700;color:var(--brand-terracotta);text-decoration:underline;cursor:pointer}
 .lp-back{margin-top:.7rem}

@@ -1,6 +1,7 @@
 import React,{useEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {Download,Smartphone,Share,PlusSquare,X,Check} from 'lucide-react';
 import {appInstall,installPlatform} from '../services/pwaInstall';
+import {inTelegram} from '../services/telegram';
 import '../styles/pwaInstall.css';
 const serverSnapshot={canPrompt:false,installed:false};
 export default function InstallAppButton({compact=false}){
@@ -10,7 +11,7 @@ export default function InstallAppButton({compact=false}){
  const platform=installPlatform(typeof navigator==='undefined'?{}:navigator);
  useEffect(()=>{if(!help)return;const previous=document.activeElement;closeRef.current?.focus();function key(event){if(event.key==='Escape')setHelp(false);if(event.key==='Tab'){const items=dialogRef.current?.querySelectorAll('button,a[href]');if(!items?.length)return;const first=items[0],last=items[items.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}}}document.addEventListener('keydown',key);return()=>{document.removeEventListener('keydown',key);previous?.focus?.();};},[help]);
  async function install(){if(busy)return;setNotice('');if(!state.canPrompt){setHelp(true);return;}setBusy(true);try{const outcome=await appInstall.request();if(outcome==='unavailable')setHelp(true);else if(outcome==='accepted')setNotice('Installation requested. Your browser will finish adding the app.');else setNotice('You can install the app whenever you’re ready.');}finally{setBusy(false)}}
- if(state.installed)return null;
+ if(state.installed||inTelegram())return null;
  const button=<button type="button" className="pwa-install-button" disabled={busy} onClick={install}><Download size={17}/>{busy?'Opening install…':'Install app'}</button>;
  return <>{compact?<div className="pwa-install-compact">{button}{notice&&<small role="status">{notice}</small>}</div>:<section className="pwa-home-install" aria-label="Install the app"><div className="pwa-install-card"><div className="pwa-install-mark"><Smartphone size={24}/></div><div className="pwa-install-copy"><span>YOUR CLASSROOM, ONE TAP AWAY</span><h2>Make room for your learning.</h2><p>Add the app to your home screen for quick access to your classroom.</p>{notice&&<small role="status">{notice}</small>}</div>{button}</div></section>}
  {help&&<div className="pwa-install-backdrop" onClick={event=>{if(event.target===event.currentTarget)setHelp(false)}}><section ref={dialogRef} className="pwa-install-dialog" role="dialog" aria-modal="true" aria-labelledby="pwa-install-heading"><button className="pwa-close" type="button" ref={closeRef} onClick={()=>setHelp(false)} aria-label="Close install instructions"><X size={20}/></button><img src="/pwa/icon-192.png" alt=""/><span className="pwa-dialog-eyebrow">YOUR STUDY SPACE</span><h2 id="pwa-install-heading">Install the app</h2>

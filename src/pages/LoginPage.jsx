@@ -16,7 +16,11 @@ import {
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
+import { inTelegram } from '../services/telegram';
 import '../styles/editorialHomepage.css';
+
+// Google refuses to sign anyone in inside another app, so Telegram students use their password or an email code.
+const GOOGLE_OFF = { enabled: false, clientId: null };
 
 export default function LoginPage() {
   const { resolvedTheme, toggleTheme } = useTheme();
@@ -48,6 +52,7 @@ export default function LoginPage() {
 
   // Google Identity Services (GIS) State
   const [googleConfig, setGoogleConfig] = useState(() => {
+    if (inTelegram()) return GOOGLE_OFF;
     try {
       const cached = localStorage.getItem('ayur_public_auth_providers');
       if (cached) {
@@ -63,6 +68,7 @@ export default function LoginPage() {
 
   // Fetch Public Authentication Providers Configuration
   useEffect(() => {
+    if (inTelegram()) return undefined;
     let active = true;
     const loadProviders = async () => {
       for (let attempt = 0; attempt < 3; attempt++) {
@@ -90,6 +96,7 @@ export default function LoginPage() {
 
   // Dynamically Load Google Identity Services Script
   useEffect(() => {
+    if (inTelegram()) return;
     if (window.google?.accounts?.id) {
       setGisLoaded(true);
       return;
@@ -407,6 +414,10 @@ export default function LoginPage() {
               Fast OTP Login
             </button>
           </div>
+
+          {inTelegram() && <p style={{ margin: '0 0 1.25rem', fontSize: '0.84rem', lineHeight: 1.5, textAlign: 'center', color: 'var(--text-secondary)' }}>
+            Joined with Google? Choose Fast OTP Login and use the same email.
+          </p>}
 
           {/* Social Sign-In (Official Google Identity Services) */}
           {googleConfig.enabled && googleConfig.clientId && (

@@ -26,6 +26,7 @@ import {
   Clock
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { inTelegram } from '../services/telegram';
 import { useTheme } from '../context/ThemeContext';
 import { DEFAULT_MEMBERSHIP_PLANS } from '../constants/membershipPlans';
 import '../styles/editorialHomepage.css';
@@ -80,7 +81,7 @@ export default function OnboardingPage() {
     fetch(resolveApiUrl('/api/public/auth/providers'))
       .then(response => response.json())
       .then(data => {
-        if (data?.status && data?.providers?.google) setGoogleConfig(data.providers.google);
+        if (data?.status && data?.providers?.google && !inTelegram()) setGoogleConfig(data.providers.google); // Google refuses sign-in inside Telegram
       })
       .catch(() => setOtpError('Google sign-in settings could not be loaded.'));
   }, []);
@@ -825,7 +826,7 @@ export default function OnboardingPage() {
                   <div id="onboarding-google-signin-slot" style={{ width: '100%', maxWidth: '376px', minHeight: '46px', display: 'flex', justifyContent: 'center', alignSelf: 'center' }} />
                 ) : (
                   <div style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.82rem' }}>
-                    Google sign-in is currently unavailable. Use email verification below.
+                    {inTelegram() ? 'Google sign-in does not work inside Telegram. Use email verification below.' : 'Google sign-in is currently unavailable. Use email verification below.'}
                   </div>
                 )}
 

@@ -1,8 +1,9 @@
-// View-only notes reader, in the manner of the Google Drive viewer: pages one under the other, two fingers or double tap to zoom,
-// one button for full screen (sideways on phones). No saving, printing or copying.
+// Notes reader, in the manner of the Google Drive viewer: pages one under the other, two fingers or double tap to zoom,
+// Download and full screen (sideways on phones) in the top bar. No printing or copying.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, Maximize, Minimize } from 'lucide-react';
+import { ArrowLeft, Check, Download, Maximize, Minimize, X } from 'lucide-react';
+import { canDownloadNotes, clearNoteDownload, downloadNote, useNoteDownload } from '../services/noteDownload';
 import { noteError, openNote } from '../services/pdfEngine';
 import { createPageView } from '../services/pageView';
 import '../services/fullscreenRotate'; // turns phones sideways in full screen
@@ -18,6 +19,7 @@ export default function NoteReader({ noteId, title, onClose }) {
   const [full, setFull] = useState(false), [turned, setTurned] = useState(false), [peek, setPeek] = useState(false), [hint, setHint] = useState(false);
   const root = useRef(null), area = useRef(null), sheet = useRef(null), thumb = useRef(null), view = useRef(null), live = useRef({});
   live.current = { full, turned, onClose };
+  const job = useNoteDownload(noteId), saving = job.phase === 'busy', save = () => downloadNote(noteId, title);
 
   // Open the document and hand it to the page view.
   useEffect(() => {
@@ -93,6 +95,7 @@ export default function NoteReader({ noteId, title, onClose }) {
     <header className="nr-top">
       <button type="button" aria-label="Close notes" data-sound="close" onClick={() => { if (full) leaveFull(); else window.history.back(); }}><ArrowLeft size={23} /></button>
       <strong>{title}</strong>
+      {canDownloadNotes() && <button type="button" className="nr-save" aria-label={saving ? 'Downloading' : 'Download'} title="Download" aria-disabled={saving} style={{ '--done': `${job.progress}%` }} onClick={save}>{saving ? <b>{job.progress}%</b> : job.phase === 'done' ? <Check size={23} /> : <Download size={22} />}</button>}
       <button type="button" aria-label={full ? 'Leave full screen' : 'Full screen'} title={full ? 'Leave full screen' : 'Full screen'} onClick={full ? leaveFull : enterFull}>{full ? <Minimize size={22} /> : <Maximize size={22} />}</button>
     </header>
     <div className="nr-stage">
@@ -100,6 +103,8 @@ export default function NoteReader({ noteId, title, onClose }) {
       <div ref={thumb} className="nr-thumb" aria-hidden="true"><span /></div>
       {error ? <div className="nr-note" role="alert"><p>{error}</p><button type="button" onClick={() => setAttempt(value => value + 1)}>Try again</button></div>
         : <div className={`nr-wait${ready ? ' is-done' : ''}`} role="status" aria-hidden={ready}><div className="ld-book" aria-hidden="true"><i /><i /><i /><i /><i /></div><p>Opening notes</p><div className="nr-line"><b style={{ transform: `scaleX(${Math.max(.04, progress / 100)})` }} /></div></div>}
+      {job.text && <div className="nr-say" role={job.phase === 'failed' ? 'alert' : 'status'}><p>{job.text}</p>
+        {job.phase !== 'done' && <>{job.action !== 'Download' && <button type="button" onClick={save}>{job.action}</button>}<button type="button" className="nr-x" aria-label="Close message" onClick={() => clearNoteDownload(noteId)}><X size={18} /></button></>}</div>}
       {hint && <p className="nr-hint">Tap the page to show the top bar</p>}
     </div>
   </div>, document.body);

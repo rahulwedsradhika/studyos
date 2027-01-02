@@ -1,4 +1,4 @@
-// Loads notes for the reader. The file is never turned into a link, a new tab or a saved copy.
+// Loads notes for the reader and for the Download button (noteDownload.js).
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.min.mjs';
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import rendererUrl from 'pdfjs-dist/legacy/build/pdf.renderer.min.mjs?url';
@@ -37,7 +37,7 @@ export function openNote(noteId, onProgress) {
   const key = `${noteId} ${localStorage.getItem('ayur_admin_token') || localStorage.getItem('ayur_auth_token') || ''}`;
   let entry = opened.get(key);
   if (entry) { opened.delete(key); opened.set(key, entry); if (onProgress) { entry.listeners.add(onProgress); onProgress(entry.progress); } return entry.promise; }
-  entry = { progress: 0, listeners: new Set(onProgress ? [onProgress] : []), task: null };
+  entry = { progress: 0, listeners: new Set(onProgress ? [onProgress] : []), task: null, held: 0 };
   const tell = value => { entry.progress = value; entry.listeners.forEach(listener => listener(value)); };
   entry.promise = fetchNote(noteId, tell).then(data => {
     entry.task = pdfjs.getDocument({ data, worker: helper(), cMapUrl: '/pdfjs/cmaps/', standardFontDataUrl: '/pdfjs/standard_fonts/', wasmUrl: '/pdfjs/wasm/', iccUrl: '/pdfjs/iccs/' });
@@ -45,8 +45,15 @@ export function openNote(noteId, onProgress) {
   }).finally(() => entry.listeners.clear());
   opened.set(key, entry);
   entry.promise.catch(() => { if (opened.get(key) === entry) opened.delete(key); });
-  for (const [old, oldEntry] of opened) { if (opened.size <= KEEP) break; opened.delete(old); oldEntry.promise.then(() => oldEntry.task.destroy(), () => {}); }
+  for (const [old, oldEntry] of opened) { if (opened.size <= KEEP) break; if (oldEntry.held) continue; opened.delete(old); oldEntry.promise.then(() => oldEntry.task.destroy(), () => {}); }
   return entry.promise;
+}
+
+/** The whole PDF, from the same request as reading: a note that is already open is not fetched again. */
+export async function noteData(noteId, onProgress) {
+  const pdf = openNote(noteId, onProgress), entry = [...opened.values()].find(item => item.promise === pdf);
+  entry.held += 1; // stays open until the copy is made
+  try { return await (await pdf).getData(); } finally { entry.held -= 1; }
 }
 
 export function noteError(error) {

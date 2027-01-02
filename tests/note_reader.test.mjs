@@ -5,17 +5,18 @@ import { existsSync, readFileSync } from 'node:fs';
 const read = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
 const reader = read('src/components/NoteReader.jsx'), view = read('src/services/pageView.js'), styles = read('src/styles/noteReader.css');
 
-test('notes are view only: no download, no new tab, no file link', () => {
-  const code = read('src/components/NoteActions.jsx') + reader + view + read('src/services/pdfEngine.js');
-  for (const gone of ['download=1', 'createObjectURL', 'window.open', '.download', '<iframe', '<embed']) assert.ok(!code.includes(gone), gone);
+test('notes open in the reader: no new tab, no public file link; downloads use the same signed-in request', () => {
+  const save = read('src/services/noteDownload.js'), code = read('src/components/NoteActions.jsx') + reader + view + read('src/services/pdfEngine.js') + save;
+  for (const gone of ['download=1', 'window.open', '<iframe', '<embed', '/upload']) assert.ok(!code.includes(gone), gone);
+  assert.ok(!save.includes('etch(')); // the file only ever comes through pdfEngine's studentFetch
   assert.match(code, /onContextMenu=\{stop\}/);
   assert.match(styles, /@media print\{html\.nr-open body\{display:none/);
 });
 
-test('the reader has no floating bar and no gaps; the top bar holds only Close and Full screen', () => {
+test('the reader has no floating bar and no gaps; the top bar holds only Close, Download and Full screen', () => {
   assert.ok(!reader.includes('<nav') && !reader.includes('nr-bar') && !styles.includes('nr-bar'));
   const top = reader.slice(reader.indexOf('<header'), reader.indexOf('</header>'));
-  assert.equal(top.match(/<button/g).length, 2);
+  assert.equal(top.match(/<button/g).length, 3);
   assert.match(top, /Full screen/);
   assert.match(styles, /\.nr\.is-full \.nr-top\{[^}]*visibility:hidden/);
   assert.doesNotMatch(styles.match(/\.nr-pages\{[^}]*\}/)[0], /gap|padding/);
